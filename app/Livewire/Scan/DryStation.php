@@ -84,8 +84,8 @@ class DryStation extends Component
             }
 
             $dryLoads->start(new StartDryData($this->machineId, $washLoads), Auth::user());
-            $this->prepareForm();
-            $this->showSuccess('เริ่มอบแล้ว', 'เมื่ออบเสร็จ ให้สแกน QR เครื่องนี้อีกครั้งเพื่อบันทึกน้ำหนักผ้าแห้ง');
+            $this->sendResultToNextPage(true, 'เริ่มอบแล้ว', $this->machine()->name.' เมื่ออบเสร็จ ให้แตะเครื่องนี้หรือสแกน QR เพื่อบันทึกน้ำหนักผ้าแห้ง');
+            $this->redirectRoute('machines.board', navigate: true);
         });
     }
 
@@ -104,8 +104,8 @@ class DryStation extends Component
 
         $this->attempt(function () use ($dryLoads) {
             $load = $dryLoads->finish(DryLoad::query()->findOrFail($this->openLoadId), (float) $this->dryKg, Auth::user());
-            $this->prepareForm();
-            $this->showSuccess('จบรอบอบแล้ว', "ผ้าแห้ง {$load->dry_kg} กก.");
+            $this->sendResultToNextPage(true, 'จบรอบอบแล้ว', "{$this->machine()->name} ผ้าแห้ง {$load->dry_kg} กก.");
+            $this->redirectRoute('machines.board', navigate: true);
         });
     }
 
@@ -125,7 +125,7 @@ class DryStation extends Component
     public function render(AttendanceService $attendance): View
     {
         return view('livewire.scan.dry-station', [
-            'machine' => Machine::query()->findOrFail($this->machineId),
+            'machine' => $this->machine(),
             'load' => $this->openLoad()?->load(['starter', 'washLoads.machine']),
             'waiting' => $this->waitingLoads(),
             'canRecord' => Auth::user()->can(Ability::RecordWork->value),
@@ -134,9 +134,14 @@ class DryStation extends Component
         ]);
     }
 
+    private function machine(): Machine
+    {
+        return Machine::query()->findOrFail($this->machineId);
+    }
+
     private function openLoad(): ?DryLoad
     {
-        return Machine::query()->findOrFail($this->machineId)->runningDryLoad()->first();
+        return $this->machine()->runningDryLoad()->first();
     }
 
     /**

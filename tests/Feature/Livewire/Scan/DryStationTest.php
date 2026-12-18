@@ -31,21 +31,29 @@ test('a failed load is not offered for drying', function () {
 
 test('staff start a dry load and finish it with the weighed linen', function () {
     $washLoad = WashLoad::factory()->passed()->create();
-    $dryer = Machine::factory()->dryer()->create();
+    $dryer = Machine::factory()->dryer()->create(['name' => 'เครื่องอบ 1']);
 
-    $page = Livewire::actingAs(User::factory()->create())->test(DryStation::class, ['machineId' => $dryer->id])
+    Livewire::actingAs(User::factory()->create())->test(DryStation::class, ['machineId' => $dryer->id])
         ->set('moved.'.$washLoad->id, 'all')
         ->call('start')
         ->assertHasNoErrors()
-        ->assertSet('dryKg', '')
-        ->call('finish')
-        ->assertHasErrors('dryKg');
+        ->assertRedirectToRoute('machines.board');
 
     expect($washLoad->refresh()->status)->toBe(WashLoadStatus::Dried);
+    $this->get(route('machines.board'))->assertSeeInOrder(['เริ่มอบแล้ว', 'เครื่องอบ 1 เมื่ออบเสร็จ']);
 
-    $page->set('dryKg', '48.5')->call('finish')->assertHasNoErrors();
+    Livewire::test(DryStation::class, ['machineId' => $dryer->id])
+        ->assertSet('dryKg', '')
+        ->call('finish')
+        ->assertHasErrors('dryKg')
+        ->assertNoRedirect()
+        ->set('dryKg', '48.5')
+        ->call('finish')
+        ->assertHasNoErrors()
+        ->assertRedirectToRoute('machines.board');
 
     expect(DryLoad::sole()->dry_kg)->toBe(48.5);
+    $this->get(route('machines.board'))->assertSeeInOrder(['จบรอบอบแล้ว', 'เครื่องอบ 1 ผ้าแห้ง 48.5 กก.']);
 });
 
 test('only staff and supervisors can record drying by calling the action directly', function (UserRole $role, bool $canView, bool $canRecord) {
