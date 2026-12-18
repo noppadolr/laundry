@@ -54,3 +54,16 @@ test('a deactivated ward shows no form', function () {
         ->assertSee('หอผู้ป่วยนี้ถูกปิดใช้งาน')
         ->assertDontSee('บันทึกรับผ้า');
 });
+
+test('staff choose a ward by tapping it and can change it again', function () {
+    $unit = OrgUnit::factory()->create(['name' => 'อายุรกรรมชาย']);
+    OrgUnit::factory()->inactive()->create(['name' => 'ปิดแล้ว']);
+
+    Livewire::actingAs(User::factory()->create())->test(ReceiveLinen::class)
+        ->assertSee('อายุรกรรมชาย')
+        ->assertDontSee('ปิดแล้ว')
+        ->assertDontSee('บันทึกรับผ้า')
+        ->set('orgUnitId', (string) $unit->id)
+        ->assertSee('บันทึกรับผ้า')
+        ->assertSee('เปลี่ยนหอผู้ป่วย');
+});

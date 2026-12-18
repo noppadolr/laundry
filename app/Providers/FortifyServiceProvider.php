@@ -78,8 +78,22 @@ class FortifyServiceProvider extends ServiceProvider
      */
     private function configureViews(): void
     {
-        Fortify::loginView(fn () => view('livewire.auth.login'));
+        Fortify::loginView(fn (Request $request) => view('livewire.auth.login', [
+            'remember' => $request->session()->hasOldInput()
+                ? (bool) $request->old('remember')
+                : $this->isPhone($request),
+        ]));
         Fortify::confirmPasswordView(fn () => view('livewire.auth.confirm-password'));
+    }
+
+    /**
+     * Phones are personal and stay signed in by default. Tablets and computers are shared, so they do not.
+     *
+     * Browsers on tablets leave "Mobi" out of their user agent.
+     */
+    private function isPhone(Request $request): bool
+    {
+        return str_contains((string) $request->userAgent(), 'Mobi') && ! str_contains((string) $request->userAgent(), 'iPad');
     }
 
     /**

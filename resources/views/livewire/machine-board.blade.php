@@ -1,22 +1,31 @@
 <div class="space-y-8" wire:poll.15s>
     <x-page-heading title="กระดานเครื่อง" :description="'อัปเดตอัตโนมัติ ล่าสุด '.now()->format('H:i:s').' น.'" />
 
+    @if ($canRecord)
+        <flux:button :href="route('receipts.create')" variant="primary" icon="inbox-arrow-down" class="h-16! w-full text-xl! sm:w-auto sm:px-10!" wire:navigate>รับผ้าเปื้อน</flux:button>
+    @endif
+
     @foreach ($groups as $type => $machines)
         <section class="space-y-4" wire:key="group-{{ $type }}">
-            <flux:heading size="lg">{{ $types::from($type)->label() }}</flux:heading>
-            <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+            <div>
+                <flux:heading size="lg">{{ $types::from($type)->label() }}</flux:heading>
+                @if ($canRecord)
+                    <flux:text>แตะเครื่องเพื่อเริ่มหรือจบรอบ</flux:text>
+                @endif
+            </div>
+            <div class="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-5">
                 @foreach ($machines as $machine)
                     @php($load = $machine->runningWashLoad ?? $machine->runningDryLoad)
                     <div @class([
-                        'flex flex-col gap-3 rounded-xl border-2 p-4',
+                        'relative flex flex-col gap-3 rounded-xl border-2 p-4 focus-within:ring-2 focus-within:ring-accent hover:shadow-md',
                         'border-red-400 bg-red-50 dark:bg-red-950/30' => ! $load && ($machine->heldWashLoad || $machine->status === \App\Enums\MachineStatus::Down),
                         'border-blue-400 bg-blue-50 dark:bg-blue-950/30' => $load,
                         'border-zinc-200 dark:border-zinc-700' => ! $load && ! $machine->heldWashLoad && $machine->status !== \App\Enums\MachineStatus::Down,
                     ]) wire:key="machine-{{ $machine->id }}">
                         <div class="flex items-start justify-between gap-2">
-                            <a href="{{ route('scan.machine', $machine->qr_token) }}" wire:navigate class="text-2xl font-bold hover:underline">{{ $machine->code }}</a>
+                            <a href="{{ route('scan.machine', $machine->qr_token) }}" wire:navigate class="text-2xl font-bold outline-none after:absolute after:inset-0 after:rounded-xl">{{ $machine->code }}</a>
                             @if ($canChangeStatus)
-                                <flux:button wire:click="editStatus({{ $machine->id }})" size="sm" variant="ghost" icon="wrench-screwdriver" :aria-label="'เปลี่ยนสถานะ '.$machine->code" />
+                                <flux:button wire:click="editStatus({{ $machine->id }})" size="sm" variant="ghost" icon="wrench-screwdriver" class="relative z-10" :aria-label="'เปลี่ยนสถานะ '.$machine->code" />
                             @endif
                         </div>
 

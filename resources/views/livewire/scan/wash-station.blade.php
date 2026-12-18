@@ -38,13 +38,12 @@
             @if ($linenType !== '' && $programs->isEmpty())
                 <flux:callout variant="warning" icon="exclamation-triangle" heading="ยังไม่มีโปรแกรมที่ใช้ได้" text="โปรแกรมสำหรับผ้าประเภทนี้ยังไม่ได้รับอนุมัติจากพยาบาล IC" />
                 <flux:error name="programId" />
-            @else
-                <flux:select wire:model="programId" label="โปรแกรมซัก" class="h-14! text-lg!">
-                    <option value="">{{ $linenType === '' ? 'เลือกประเภทผ้าก่อน' : 'เลือกโปรแกรม' }}</option>
+            @elseif ($linenType !== '')
+                <flux:radio.group wire:model="programId" label="โปรแกรมซัก" variant="cards" class="flex-col">
                     @foreach ($programs as $program)
-                        <option value="{{ $program->id }}" wire:key="program-{{ $program->id }}">{{ $program->name }} ({{ $program->min_temp_c }}°C {{ $program->min_hold_minutes }} นาที)</option>
+                        <flux:radio :value="(string) $program->id" :label="$program->name" :description="$program->min_temp_c.'°C '.$program->min_hold_minutes.' นาที'" class="py-4!" wire:key="program-{{ $program->id }}" />
                     @endforeach
-                </flux:select>
+                </flux:radio.group>
             @endif
 
             @unless ($load)

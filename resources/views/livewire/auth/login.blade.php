@@ -35,7 +35,7 @@
             </div>
 
             <!-- Remember Me -->
-            <flux:checkbox name="remember" :label="__('Remember me')" :checked="old('remember')" />
+            <flux:checkbox name="remember" :label="__('Remember me')" description="เลือกเฉพาะมือถือส่วนตัว อย่าเลือกบนเครื่องที่ใช้ร่วมกัน" :checked="$remember" />
 
             <div class="flex items-center justify-end">
                 <flux:button variant="primary" type="submit" class="w-full" data-test="login-button">

@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\User;
+use App\Services\UserService;
 
 test('login screen can be rendered', function () {
     $response = $this->get(route('login'));
@@ -90,3 +91,34 @@ test('an account deactivated while signed in loses its session on the next reque
 test('registration, e-mail reset and passkey login are not available', function (string $uri) {
     $this->get($uri)->assertNotFound();
 })->with(['/register', '/forgot-password', '/passkeys/login/options']);
+
+test('staying signed in is chosen in advance on phones only', function (string $userAgent, bool $isChosen) {
+    $html = $this->withHeader('User-Agent', $userAgent)->get(route('login'))->assertOk()->getContent();
+
+    expect((bool) preg_match('/<ui-checkbox[^>]*\schecked[\s>=]/', $html))->toBe($isChosen);
+})->with([
+    'iPhone' => ['Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1', true],
+    'Android phone' => ['Mozilla/5.0 (Linux; Android 15) AppleWebKit/537.36 Chrome/140.0 Mobile Safari/537.36', true],
+    'Android tablet' => ['Mozilla/5.0 (Linux; Android 15) AppleWebKit/537.36 Chrome/140.0 Safari/537.36', false],
+    'computer' => ['Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/140.0 Safari/537.36', false],
+]);
+
+test('a phone stays signed in after its session ends, until the password is reset', function () {
+    $user = User::factory()->create();
+    $cookieName = auth()->guard('web')->getRecallerName();
+    $cookie = $this->post(route('login.store'), ['username' => $user->username, 'password' => 'password', 'remember' => 'on'])
+        ->getCookie($cookieName)
+        ->getValue();
+    $startNewSession = function () {
+        $this->flushSession();
+        auth()->forgetGuards();
+    };
+
+    $startNewSession();
+    $this->withCookie($cookieName, $cookie)->get(route('machines.board'))->assertOk();
+
+    app(UserService::class)->resetPassword($user, 'temporary-password', User::factory()->admin()->create());
+
+    $startNewSession();
+    $this->withCookie($cookieName, $cookie)->get(route('machines.board'))->assertRedirect(route('login'));
+});

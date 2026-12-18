@@ -75,6 +75,7 @@ class MachineBoard extends Component
                 ->sortKeysDesc(),
             'types' => MachineType::class,
             'waiting' => WashLoad::query()->where('status', WashLoadStatus::Passed)->with('machine')->orderBy('ended_at')->get(),
+            'canRecord' => Auth::user()->can(Ability::RecordWork->value),
             'canChangeStatus' => Auth::user()->can(Ability::ChangeMachineStatus->value),
         ]);
     }

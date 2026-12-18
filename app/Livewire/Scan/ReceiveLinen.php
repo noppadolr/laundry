@@ -76,7 +76,7 @@ class ReceiveLinen extends Component
     {
         return view('livewire.scan.receive-linen', [
             'orgUnit' => OrgUnit::query()->find($this->orgUnitId),
-            'orgUnits' => $this->isScanned ? collect() : OrgUnit::query()->where('is_active', true)->orderBy('code')->get(),
+            'orgUnits' => $this->orgUnitId !== '' ? collect() : OrgUnit::query()->where('is_active', true)->orderBy('code')->get(),
             'zoneIssue' => $attendance->zoneIssue(Auth::user(), Zone::Dirty),
         ]);
     }
