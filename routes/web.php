@@ -2,7 +2,12 @@
 
 use App\Enums\Ability;
 use App\Http\Controllers\HomeController;
+use App\Livewire\Attendance;
 use App\Livewire\Auth\ChangePassword;
+use App\Livewire\History;
+use App\Livewire\InfectionControl;
+use App\Livewire\MachineBoard;
+use App\Livewire\Reviews;
 use App\Livewire\Scan\ReceiveLinen;
 use App\Livewire\Scan\ScanMachine;
 use Illuminate\Support\Facades\Route;
@@ -22,12 +27,13 @@ Route::middleware(['auth', 'password.changed'])->group(function () {
         ->middleware('can:'.Ability::RecordWork->value)
         ->name('receipts.create');
 
+    Route::livewire('machines', MachineBoard::class)->middleware('can:'.Ability::ViewBoard->value)->name('machines.board');
+    Route::livewire('attendance', Attendance::class)->middleware('can:'.Ability::ManageAttendance->value)->name('attendance');
+    Route::livewire('reviews', Reviews::class)->middleware('can:'.Ability::ReviewRecords->value)->name('reviews');
+    Route::livewire('history', History::class)->middleware('can:'.Ability::ViewHistory->value)->name('history');
+    Route::livewire('infection-control', InfectionControl::class)->middleware('can:'.Ability::ApprovePrograms->value)->name('infection-control');
+
     $pages = [
-        ['machines', 'machines.board', Ability::ViewBoard],
-        ['attendance', 'attendance', Ability::ManageAttendance],
-        ['reviews', 'reviews', Ability::ReviewRecords],
-        ['history', 'history', Ability::ViewHistory],
-        ['infection-control', 'infection-control', Ability::ApprovePrograms],
         ['dashboard', 'dashboard', Ability::ViewDashboard],
         ['admin/users', 'admin.users', Ability::ManageSystem],
         ['admin/machines', 'admin.machines', Ability::ManageSystem],
