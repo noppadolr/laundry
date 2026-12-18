@@ -3,14 +3,7 @@
 use App\Livewire\Settings\Security;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
-use Laravel\Fortify\Features;
 use Livewire\Livewire;
-
-beforeEach(function () {
-    Features::passkeys([
-        'confirmPassword' => true,
-    ]);
-});
 
 test('security settings page can be rendered', function () {
     $user = User::factory()->create();
@@ -20,9 +13,6 @@ test('security settings page can be rendered', function () {
         ->get(route('security.edit'));
 
     $response->assertOk();
-
-    $response->assertSee('Passkeys');
-    $response->assertSee('No passkeys yet');
 });
 
 test('security settings page requires password confirmation when enabled', function () {
@@ -32,21 +22,6 @@ test('security settings page requires password confirmation when enabled', funct
         ->get(route('security.edit'));
 
     $response->assertRedirect(route('password.confirm'));
-});
-
-test('security settings page renders without two factor when feature is disabled', function () {
-    config(['fortify.features' => []]);
-
-    $user = User::factory()->create();
-
-    $this->actingAs($user)
-        ->withSession(['auth.password_confirmed_at' => time()])
-        ->get(route('security.edit'))
-        ->assertOk()
-        ->assertSee('Update password')
-        ->assertDontSee('Manage your passkeys for passwordless sign-in')
-        ->assertDontSee('Add a passkey to sign in without a password')
-        ->assertDontSee('Two-factor authentication');
 });
 
 test('password can be updated', function () {
