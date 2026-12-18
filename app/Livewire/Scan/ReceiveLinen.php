@@ -67,8 +67,8 @@ class ReceiveLinen extends Component
                 (float) $this->netKg,
             ), Auth::user());
 
-            $this->reset('linenType', 'netKg');
-            $this->showSuccess('บันทึกรับผ้าแล้ว', "น้ำหนักผ้า {$receipt->net_kg} กก.");
+            $this->sendResultToNextPage(true, 'บันทึกรับผ้าแล้ว', "{$receipt->orgUnit->name} น้ำหนักผ้า {$receipt->net_kg} กก.");
+            $this->redirectRoute('machines.board', navigate: true);
         });
     }
 

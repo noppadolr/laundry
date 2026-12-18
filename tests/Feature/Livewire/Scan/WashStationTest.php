@@ -54,25 +54,52 @@ test('staff start and finish a load from the page', function () {
     $machine = Machine::factory()->create();
     $staff = User::factory()->create();
 
-    $page = Livewire::actingAs($staff)->test(WashStation::class, ['machineId' => $machine->id])
+    Livewire::actingAs($staff)->test(WashStation::class, ['machineId' => $machine->id])
         ->set('linenType', LinenType::General->value)
         ->call('confirmStart')
         ->assertSet('showConfirm', true)
         ->call('start')
         ->assertHasNoErrors()
-        ->assertSet('resultIsSuccess', true);
+        ->assertRedirectToRoute('machines.board');
+    expect(session('result.1'))->toBe('เริ่มซักแล้ว');
 
     $load = WashLoad::sole();
     expect($load->started_by)->toBe($staff->id);
     expect($load->wash_program_id)->toBe($program->id);
     expect($load->load_is_default)->toBeTrue();
 
-    $page->set('holdTempC', '70.9')->set('holdMinutes', '25')
+    Livewire::test(WashStation::class, ['machineId' => $machine->id])
+        ->set('holdTempC', '70.9')->set('holdMinutes', '25')
         ->call('finish')
-        ->assertSet('resultTitle', 'ไม่ผ่านเกณฑ์')
-        ->assertSee('เริ่มซักซ้ำ');
+        ->assertRedirectToRoute('machines.board');
 
     expect($load->refresh()->status)->toBe(WashLoadStatus::Hold);
+
+    Livewire::test(WashStation::class, ['machineId' => $machine->id])->assertSee('เริ่มซักซ้ำ');
+});
+
+test('the machine board shows the outcome of the finished load once', function (string $temperature, string $title, string $message) {
+    $load = WashLoad::factory()->for(Machine::factory()->state(['name' => 'เครื่องซัก 1']))->create();
+
+    Livewire::actingAs(User::factory()->staff()->create())->test(WashStation::class, ['machineId' => $load->machine_id])
+        ->set('holdTempC', $temperature)->set('holdMinutes', '25')
+        ->call('finish')
+        ->assertRedirectToRoute('machines.board');
+
+    $this->get(route('machines.board'))->assertSeeInOrder([$title, "เครื่องซัก 1 {$message}"]);
+    $this->get(route('machines.board'))->assertDontSee($message);
+})->with([
+    'passed' => ['71', 'ผ่านเกณฑ์', 'นำผ้าไปอบได้'],
+    'failed' => ['70.9', 'ไม่ผ่านเกณฑ์', 'ห้ามนำผ้าไปอบ'],
+]);
+
+test('a refused finish stays on the page and shows why', function () {
+    $load = WashLoad::factory()->create();
+    $page = Livewire::actingAs(User::factory()->staff()->create())->test(WashStation::class, ['machineId' => $load->machine_id])
+        ->set('holdTempC', '71')->set('holdMinutes', '25');
+    $load->update(['status' => WashLoadStatus::Cancelled]);
+
+    $page->call('finish')->assertNoRedirect()->assertSet('resultIsSuccess', false)->assertSet('showResult', true);
 });
 
 test('a page that was opened before another device started the machine does not act on the new state', function () {

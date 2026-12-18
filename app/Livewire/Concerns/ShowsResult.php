@@ -28,6 +28,24 @@ trait ShowsResult
     }
 
     /**
+     * Keep the outcome until the page that the action redirects to shows it. Flash data could be used up earlier by
+     * another tab that polls.
+     */
+    protected function sendResultToNextPage(bool $isSuccess, string $title, string $message = ''): void
+    {
+        session()->put('result', [$isSuccess, $title, $message]);
+    }
+
+    protected function showResultOfPreviousPage(): void
+    {
+        $result = session()->pull('result');
+
+        if ($result !== null) {
+            $this->fillResult(...$result);
+        }
+    }
+
+    /**
      * Run an action and show the message of a business rule that refuses it.
      *
      * @param  callable(): mixed  $action

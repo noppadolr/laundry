@@ -19,8 +19,8 @@ test('a scanned ward is filled in and leaves the linen type and weight empty', f
         ->assertHasErrors(['linenType', 'netKg']);
 });
 
-test('staff record a receipt and the next form starts empty again', function () {
-    $unit = OrgUnit::factory()->create();
+test('staff record a receipt and see the outcome on the machine board', function () {
+    $unit = OrgUnit::factory()->create(['name' => 'อายุรกรรมชาย']);
     $staff = User::factory()->create();
 
     Livewire::actingAs($staff)->test(ReceiveLinen::class, ['orgUnit' => $unit])
@@ -30,9 +30,9 @@ test('staff record a receipt and the next form starts empty again', function () 
         ->assertSet('showConfirm', true)
         ->call('save')
         ->assertHasNoErrors()
-        ->assertSee('น้ำหนักผ้า 45.5 กก.')
-        ->assertSet('linenType', '')
-        ->assertSet('netKg', '');
+        ->assertRedirectToRoute('machines.board');
+
+    $this->get(route('machines.board'))->assertSeeInOrder(['บันทึกรับผ้าแล้ว', 'อายุรกรรมชาย น้ำหนักผ้า 45.5 กก.']);
 
     $receipt = SoiledReceipt::sole();
     expect($receipt->net_kg)->toBe(45.5);

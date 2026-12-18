@@ -91,8 +91,8 @@ class WashStation extends Component
 
         $this->attempt(function () use ($washLoads) {
             $washLoads->start($this->startData($this->machineId), Auth::user());
-            $this->prepareForm();
-            $this->showSuccess('เริ่มซักแล้ว', 'เมื่อเครื่องหยุด ให้สแกน QR เครื่องนี้อีกครั้งเพื่อจบรอบ');
+            $this->sendResultToNextPage(true, 'เริ่มซักแล้ว', $this->machine()->name.' เมื่อเครื่องหยุด ให้แตะเครื่องนี้หรือสแกน QR เพื่อจบรอบ');
+            $this->redirectRoute('machines.board', navigate: true);
         });
     }
 
@@ -116,11 +116,13 @@ class WashStation extends Component
                 (int) $this->holdMinutes,
                 Auth::user(),
             );
-            $this->prepareForm();
+            $machineName = $this->machine()->name;
 
             $load->status === WashLoadStatus::Passed
-                ? $this->showSuccess('ผ่านเกณฑ์', 'นำผ้าไปอบได้')
-                : $this->showFailure('ไม่ผ่านเกณฑ์', 'ห้ามนำผ้าไปอบ ต้องซักซ้ำผ้าชุดนี้ก่อนรับชุดใหม่');
+                ? $this->sendResultToNextPage(true, 'ผ่านเกณฑ์', "{$machineName} นำผ้าไปอบได้")
+                : $this->sendResultToNextPage(false, 'ไม่ผ่านเกณฑ์', "{$machineName} ห้ามนำผ้าไปอบ ต้องซักซ้ำผ้าชุดนี้ก่อนรับชุดใหม่");
+
+            $this->redirectRoute('machines.board', navigate: true);
         });
     }
 

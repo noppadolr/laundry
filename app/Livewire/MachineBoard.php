@@ -36,6 +36,11 @@ class MachineBoard extends Component
         $this->authorize(Ability::ViewBoard->value);
     }
 
+    public function mount(): void
+    {
+        $this->showResultOfPreviousPage();
+    }
+
     public function editStatus(int $machineId): void
     {
         $this->authorize(Ability::ChangeMachineStatus->value);
