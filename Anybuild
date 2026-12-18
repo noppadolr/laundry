@@ -1,0 +1,44 @@
+# Build and serve configuration for Wasmer Edge. See https://github.com/wasmerio/anybuild
+
+load("//anybuild/tools:laravel.bzl", "laravel_build", "laravel_config")
+load("//anybuild/tools:php.bzl", "php_serve")
+
+config = laravel_config(
+    schema = 1,
+    node_package_manager = "npm",
+    node_version = "24",
+    npm_version = "11",
+    php_framework = "laravel",
+    composer_enable = True,
+    php_version = "8.4",
+    php_public_dir = "public",
+    phpix = True,
+)
+
+build = laravel_build(config)
+
+# laravel_serve() also runs config:cache during the build, which would store an empty APP_KEY and the wrong database
+# because the app's environment variables are only known when it runs.
+php_serve(
+    config,
+    build,
+    name = "laundry",
+    provider = "laravel",
+    prepare = [
+        workdir(build.app.serve_path),
+        run("mkdir -p storage/framework/{sessions,views,cache,testing} storage/logs bootstrap/cache"),
+        run("php artisan event:cache"),
+        run("php artisan route:cache"),
+        run("php artisan view:cache"),
+    ],
+    extra_commands = {"after_deploy": "php artisan migrate --force"},
+    extra_env = {
+        "APP_ENV": "production",
+        "APP_DEBUG": "false",
+        "APP_LOCALE": "th",
+        "APP_TIMEZONE": "Asia/Bangkok",
+        "DB_CONNECTION": "mysql",
+        "LOG_CHANNEL": "stderr",
+    },
+    services = [service("database", "mysql")],
+)
