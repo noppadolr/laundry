@@ -1,6 +1,6 @@
 <div class="space-y-6">
     <x-page-heading title="ลงเวร" :description="'รวม '.$totalHours.' ชั่วโมงงาน'">
-        <flux:input wire:model.live="date" type="date" label="วันที่" class="w-44!" />
+        <x-thai-date-input wire:model.live="date" label="วันที่" class="w-44!" />
         <flux:button wire:click="confirmCopy" icon="document-duplicate">คัดลอกจากวันก่อน</flux:button>
         <flux:button wire:click="add" variant="primary" icon="plus">เพิ่มคน</flux:button>
     </x-page-heading>

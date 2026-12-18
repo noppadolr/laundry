@@ -21,11 +21,11 @@ class RecordSummary
     {
         return match (true) {
             $record instanceof SoiledReceipt => "รับผ้า {$record->orgUnit->name} {$record->net_kg} กก. "
-                .$record->received_at->format('d/m/Y H:i'),
+                .ThaiDate::dateTime($record->received_at),
             $record instanceof WashLoad => "ซัก {$record->machine->code} {$record->load_kg} กก. "
-                .$record->started_at->format('d/m/Y H:i'),
+                .ThaiDate::dateTime($record->started_at),
             default => "อบ {$record->machine->code} ".($record->dry_kg === null ? '' : "{$record->dry_kg} กก. ")
-                .$record->started_at->format('d/m/Y H:i'),
+                .ThaiDate::dateTime($record->started_at),
         };
     }
 }

@@ -20,7 +20,7 @@
                     <p class="text-xl font-semibold">ไม่ต่ำกว่า {{ $program->min_temp_c }}°C นาน {{ $program->min_hold_minutes }} นาที</p>
                     <flux:text>{{ $program->allow_infectious ? 'ใช้กับผ้าติดเชื้อได้' : 'ห้ามใช้กับผ้าติดเชื้อ' }}</flux:text>
                     @if ($program->isApproved())
-                        <flux:text>โดย {{ $program->approver?->name }} {{ $program->approved_at->format('d/m/Y H:i') }}</flux:text>
+                        <flux:text>โดย {{ $program->approver?->name }} {{ \App\Support\ThaiDate::dateTime($program->approved_at) }}</flux:text>
                         <flux:button wire:click="confirmRevoke({{ $program->id }})">ยกเลิกอนุมัติ</flux:button>
                     @else
                         <flux:button wire:click="confirmApprove({{ $program->id }})" variant="primary">ตรวจและอนุมัติ</flux:button>
@@ -41,7 +41,7 @@
             <flux:table.rows>
                 @forelse ($failedLoads as $load)
                     <flux:table.row wire:key="failed-{{ $load->id }}">
-                        <flux:table.cell>{{ $load->ended_at?->format('d/m/Y H:i') }}</flux:table.cell>
+                        <flux:table.cell>{{ \App\Support\ThaiDate::dateTime($load->ended_at) }}</flux:table.cell>
                         <flux:table.cell>{{ $load->machine->code }}</flux:table.cell>
                         <flux:table.cell>{{ $load->linen_type->label() }}</flux:table.cell>
                         <flux:table.cell>{{ $load->program->name }}</flux:table.cell>

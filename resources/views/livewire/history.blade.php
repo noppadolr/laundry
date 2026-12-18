@@ -19,7 +19,7 @@
             <flux:table.rows>
                 @forelse ($records as $record)
                     <flux:table.row wire:key="receipt-{{ $record->id }}">
-                        <flux:table.cell>{{ $record->received_at->format('d/m/Y H:i') }}</flux:table.cell>
+                        <flux:table.cell>{{ \App\Support\ThaiDate::dateTime($record->received_at) }}</flux:table.cell>
                         <flux:table.cell>{{ $record->orgUnit->name }}</flux:table.cell>
                         <flux:table.cell>{{ $record->linen_type->label() }}</flux:table.cell>
                         <flux:table.cell>{{ $record->cart->name }}</flux:table.cell>
@@ -42,7 +42,7 @@
             <flux:table.rows>
                 @forelse ($records as $record)
                     <flux:table.row wire:key="dry-{{ $record->id }}">
-                        <flux:table.cell>{{ $record->started_at->format('d/m/Y H:i') }}</flux:table.cell>
+                        <flux:table.cell>{{ \App\Support\ThaiDate::dateTime($record->started_at) }}</flux:table.cell>
                         <flux:table.cell>{{ $record->machine->code }}</flux:table.cell>
                         <flux:table.cell>{{ $record->washLoads->map(fn ($load) => $load->machine->code.' '.$load->started_at->format('H:i'))->join(', ') }}</flux:table.cell>
                         <flux:table.cell>{{ $record->ended_at ? \App\Support\Duration::format($record->started_at->diffInMinutes($record->ended_at)) : '-' }}</flux:table.cell>
@@ -64,11 +64,11 @@
             <flux:table.rows>
                 @forelse ($records as $record)
                     <flux:table.row wire:key="change-{{ $record->id }}">
-                        <flux:table.cell>{{ $record->created_at->format('d/m/Y H:i') }}</flux:table.cell>
+                        <flux:table.cell>{{ \App\Support\ThaiDate::dateTime($record->created_at) }}</flux:table.cell>
                         <flux:table.cell>{{ $record->user?->name ?? 'ระบบ' }}</flux:table.cell>
                         <flux:table.cell>{{ $record->action }} #{{ $record->auditable_id }}</flux:table.cell>
                         @foreach ([$record->old_values, $record->new_values] as $values)
-                            <flux:table.cell class="whitespace-normal">{{ collect($values)->map(fn ($value, $key) => $key.': '.(is_scalar($value) ? $value : json_encode($value)))->join(', ') ?: '-' }}</flux:table.cell>
+                            <flux:table.cell class="whitespace-normal">{{ collect($values)->map(fn ($value, $key) => $key.': '.\App\Support\ThaiDate::auditValue($value))->join(', ') ?: '-' }}</flux:table.cell>
                         @endforeach
                         <flux:table.cell class="whitespace-normal">{{ $record->reason ?? '-' }}</flux:table.cell>
                     </flux:table.row>
@@ -85,7 +85,7 @@
             <flux:table.rows>
                 @forelse ($records as $record)
                     <flux:table.row wire:key="wash-{{ $record->id }}">
-                        <flux:table.cell>{{ $record->started_at->format('d/m/Y H:i') }}</flux:table.cell>
+                        <flux:table.cell>{{ \App\Support\ThaiDate::dateTime($record->started_at) }}</flux:table.cell>
                         <flux:table.cell>{{ $record->machine->code }}{{ $record->rewash_of_id ? ' (ซักซ้ำ)' : '' }}</flux:table.cell>
                         <flux:table.cell>{{ $record->linen_type->label() }}</flux:table.cell>
                         <flux:table.cell>{{ $record->load_kg }}{{ $record->load_is_default ? ' (ค่าเริ่มต้น)' : '' }}</flux:table.cell>

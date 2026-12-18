@@ -24,7 +24,7 @@
             <flux:table.rows>
                 @foreach ($history as $row)
                     <flux:table.row wire:key="history-{{ $row->id }}">
-                        <flux:table.cell>{{ $row->effective_from->format('d/m/Y') }}</flux:table.cell>
+                        <flux:table.cell>{{ \App\Support\ThaiDate::date($row->effective_from) }}</flux:table.cell>
                         <flux:table.cell>{{ $row->key->label() }}</flux:table.cell>
                         <flux:table.cell align="end">{{ $row->value }}</flux:table.cell>
                     </flux:table.row>
@@ -38,7 +38,7 @@
         <form wire:submit="save" class="space-y-5">
             <flux:heading size="xl">{{ \App\Enums\SettingKey::tryFrom($key)?->label() }}</flux:heading>
             <flux:input wire:model="value" label="ค่า" type="number" step="0.01" />
-            <flux:input wire:model="effectiveFrom" label="วันที่เริ่มใช้" type="date" />
+            <x-thai-date-input wire:model="effectiveFrom" label="วันที่เริ่มใช้" />
             <flux:button type="submit" variant="primary" class="h-12! w-full">บันทึก</flux:button>
         </form>
     </flux:modal>

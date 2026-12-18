@@ -9,7 +9,7 @@
     </x-page-heading>
 
     @if ($report->daysWithoutAttendance)
-        <flux:callout variant="warning" icon="exclamation-triangle" heading="ผลผลิตไม่ครบถ้วน" :text="'มีผ้าแต่ไม่มีการลงเวร '.count($report->daysWithoutAttendance).' วัน: '.collect($report->daysWithoutAttendance)->take(10)->map(fn ($date) => \Illuminate\Support\Carbon::parse($date)->format('d/m/Y'))->join(', ')" />
+        <flux:callout variant="warning" icon="exclamation-triangle" heading="ผลผลิตไม่ครบถ้วน" :text="'มีผ้าแต่ไม่มีการลงเวร '.count($report->daysWithoutAttendance).' วัน: '.collect($report->daysWithoutAttendance)->take(10)->map(fn ($date) => \App\Support\ThaiDate::date($date))->join(', ')" />
     @endif
 
     @if ($total->isDryingTooLong())
@@ -65,7 +65,7 @@
             <flux:table.rows>
                 @foreach ($days as $date => $day)
                     <flux:table.row wire:key="day-{{ $date }}">
-                        <flux:table.cell>{{ \Illuminate\Support\Carbon::parse($date)->format('d/m/Y') }}</flux:table.cell>
+                        <flux:table.cell>{{ \App\Support\ThaiDate::date($date) }}</flux:table.cell>
                         <flux:table.cell align="end">{{ Figure::number($day->soiledKg) }}</flux:table.cell>
                         <flux:table.cell align="end">{{ Figure::number($day->dryKg) }}</flux:table.cell>
                         <flux:table.cell align="end">{{ Figure::percent($day->dryRatio()) }}</flux:table.cell>

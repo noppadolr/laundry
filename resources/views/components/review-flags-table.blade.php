@@ -16,10 +16,10 @@
                     <flux:badge :color="$flag->is_urgent ? 'red' : 'amber'">{{ $flag->is_urgent ? 'ด่วน: ' : '' }}{{ $flag->reason->label() }}</flux:badge>
                 </flux:table.cell>
                 <flux:table.cell class="whitespace-normal">{{ $flag->detail }}</flux:table.cell>
-                <flux:table.cell>{{ $flag->created_at->format('d/m/Y H:i') }}</flux:table.cell>
+                <flux:table.cell>{{ \App\Support\ThaiDate::dateTime($flag->created_at) }}</flux:table.cell>
                 <flux:table.cell align="end">
                     @if ($flag->reviewed_at)
-                        <flux:text>{{ $flag->reviewer?->name }} {{ $flag->reviewed_at->format('d/m/Y H:i') }}</flux:text>
+                        <flux:text>{{ $flag->reviewer?->name }} {{ \App\Support\ThaiDate::dateTime($flag->reviewed_at) }}</flux:text>
                         <flux:text>{{ $flag->review_note }}</flux:text>
                     @elseif ($actions)
                         <flux:button wire:click="$dispatch('correct-record', { type: '{{ $flag->reviewable_type }}', id: {{ $flag->reviewable_id }} })" size="sm">แก้ไขข้อมูล</flux:button>
