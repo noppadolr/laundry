@@ -1,0 +1,71 @@
+<?php
+
+use App\Enums\UserRole;
+use App\Enums\WashLoadStatus;
+use App\Livewire\Scan\DryStation;
+use App\Models\DryLoad;
+use App\Models\Machine;
+use App\Models\User;
+use App\Models\WashLoad;
+use Livewire\Livewire;
+
+test('an idle dryer selects the load that waited the longest and asks whether it was emptied', function () {
+    WashLoad::factory()->passed()->create(['ended_at' => now()->subMinutes(5)]);
+    $oldest = WashLoad::factory()->passed()->create(['ended_at' => now()->subMinutes(50)]);
+
+    Livewire::actingAs(User::factory()->create())->test(DryStation::class, ['machineId' => Machine::factory()->dryer()->create()->id])
+        ->assertSet('washLoadIds', [(string) $oldest->id])
+        ->call('start')
+        ->assertHasErrors('moved.'.$oldest->id);
+
+    $this->assertDatabaseEmpty('dry_loads');
+});
+
+test('a failed load is not offered for drying', function () {
+    WashLoad::factory()->hold()->for(Machine::factory(['code' => 'W-HOLD']))->create();
+
+    Livewire::actingAs(User::factory()->create())->test(DryStation::class, ['machineId' => Machine::factory()->dryer()->create()->id])
+        ->assertSet('washLoadIds', [])
+        ->assertDontSee('W-HOLD');
+});
+
+test('staff start a dry load and finish it with the weighed linen', function () {
+    $washLoad = WashLoad::factory()->passed()->create();
+    $dryer = Machine::factory()->dryer()->create();
+
+    $page = Livewire::actingAs(User::factory()->create())->test(DryStation::class, ['machineId' => $dryer->id])
+        ->set('moved.'.$washLoad->id, 'all')
+        ->call('start')
+        ->assertHasNoErrors()
+        ->assertSet('dryKg', '')
+        ->call('finish')
+        ->assertHasErrors('dryKg');
+
+    expect($washLoad->refresh()->status)->toBe(WashLoadStatus::Dried);
+
+    $page->set('dryKg', '48.5')->call('finish')->assertHasNoErrors();
+
+    expect(DryLoad::sole()->dry_kg)->toBe(48.5);
+});
+
+test('only staff and supervisors can record drying by calling the action directly', function (UserRole $role, bool $canView, bool $canRecord) {
+    $dryLoad = DryLoad::factory()->create();
+    $page = Livewire::actingAs(User::factory()->role($role)->create())->test(DryStation::class, ['machineId' => $dryLoad->machine_id]);
+
+    if (! $canView) {
+        $page->assertForbidden();
+
+        return;
+    }
+
+    $page->set('dryKg', '40')->call('finish');
+
+    $canRecord ? $page->assertOk() : $page->assertForbidden();
+    expect($dryLoad->refresh()->dry_kg)->toBe($canRecord ? 40.0 : null);
+})->with([
+    'staff' => [UserRole::Staff, true, true],
+    'supervisor' => [UserRole::Supervisor, true, true],
+    'ic' => [UserRole::InfectionControl, true, false],
+    'executive' => [UserRole::Executive, false, false],
+    'admin' => [UserRole::Admin, true, false],
+]);
