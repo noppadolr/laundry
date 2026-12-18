@@ -82,5 +82,11 @@ return [
         'holdMinutes' => 'เวลาคงอุณหภูมิ',
         'dryKg' => 'น้ำหนักผ้าแห้ง',
         'washLoadIds' => 'รอบซัก',
+        'userId' => 'ชื่อ',
+        'shiftId' => 'เวร',
+        'zone' => 'เขต',
+        'date' => 'วันที่',
+        'regularHours' => 'ชั่วโมงปกติ',
+        'otHours' => 'ชั่วโมง OT',
     ],
 ];

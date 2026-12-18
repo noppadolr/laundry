@@ -108,7 +108,10 @@ class WashLoadService
     {
         $this->ensureReason($reason);
 
-        return DB::transaction(function () use ($load, $reason, $actor) {
+        $originalMachineId = WashLoad::query()->whereKey($load->rewash_of_id)->value('machine_id');
+
+        return DB::transaction(function () use ($load, $reason, $actor, $originalMachineId) {
+            Machine::query()->whereKey([$load->machine_id, $originalMachineId])->orderBy('id')->lockForUpdate()->get();
             $load = $this->lockRunning($load);
             $load->fill(['status' => WashLoadStatus::Cancelled, 'ended_at' => now(), 'ended_by' => $actor->id]);
             $this->audit->save($actor, $load, 'wash.cancelled', $reason);
@@ -223,13 +226,16 @@ class WashLoadService
         return $load;
     }
 
+    /**
+     * The caller holds the machine row lock, which already makes this read safe. Locking here as well would lock
+     * index gaps in MySQL and deadlock with loads that start in other machines.
+     */
     private function openLoad(Machine $machine, WashLoadStatus $status): ?WashLoad
     {
         return WashLoad::query()
             ->where('machine_id', $machine->id)
             ->where('status', $status)
             ->orderBy('id')
-            ->lockForUpdate()
             ->first();
     }
 

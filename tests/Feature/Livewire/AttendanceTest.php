@@ -2,6 +2,7 @@
 
 use App\Enums\UserRole;
 use App\Livewire\Attendance;
+use App\Models\Shift;
 use App\Models\ShiftAttendance;
 use App\Models\User;
 use Database\Seeders\ProductionSeeder;
@@ -15,7 +16,7 @@ test('the supervisor adds, changes and removes an attendance', function () {
         ->call('add')
         ->assertSet('regularHours', '7')
         ->set('userId', (string) $staff->id)
-        ->set('shiftId', '1')
+        ->set('shiftId', (string) Shift::query()->firstOrFail()->id)
         ->set('zone', 'clean')
         ->set('otHours', '2')
         ->call('save')

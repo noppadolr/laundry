@@ -11,6 +11,7 @@ use App\Models\ShiftAttendance;
 use App\Models\SoiledReceipt;
 use App\Models\User;
 use App\Models\WashLoad;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 
 class AttendanceService
@@ -112,35 +113,39 @@ class AttendanceService
      */
     public function copyFromPreviousDay(string $workDate, User $actor, ?string $reason = null): int
     {
-        return DB::transaction(function () use ($workDate, $actor, $reason) {
-            $previousDate = ShiftAttendance::query()->whereDate('work_date', '<', $workDate)->max('work_date');
+        try {
+            return DB::transaction(function () use ($workDate, $actor, $reason) {
+                $previousDate = ShiftAttendance::query()->whereDate('work_date', '<', $workDate)->max('work_date');
 
-            if ($previousDate === null) {
-                throw new BusinessRuleException('ไม่พบการลงเวรของวันก่อนหน้า');
-            }
+                if ($previousDate === null) {
+                    throw new BusinessRuleException('ไม่พบการลงเวรของวันก่อนหน้า');
+                }
 
-            $existing = ShiftAttendance::query()->whereDate('work_date', $workDate)->get()
-                ->map(fn (ShiftAttendance $row) => $row->user_id.'-'.$row->shift_id);
+                $existing = ShiftAttendance::query()->whereDate('work_date', $workDate)->get()
+                    ->map(fn (ShiftAttendance $row) => $row->user_id.'-'.$row->shift_id);
 
-            $rows = ShiftAttendance::query()
-                ->whereDate('work_date', substr((string) $previousDate, 0, 10))
-                ->whereRelation('user', 'is_active', true)
-                ->get()
-                ->reject(fn (ShiftAttendance $row) => $existing->contains($row->user_id.'-'.$row->shift_id));
+                $rows = ShiftAttendance::query()
+                    ->whereDate('work_date', substr((string) $previousDate, 0, 10))
+                    ->whereRelation('user', 'is_active', true)
+                    ->get()
+                    ->reject(fn (ShiftAttendance $row) => $existing->contains($row->user_id.'-'.$row->shift_id));
 
-            foreach ($rows as $row) {
-                $this->save(new AttendanceData(
-                    $row->user_id,
-                    $workDate,
-                    $row->shift_id,
-                    $row->zone,
-                    $row->regular_hours,
-                    $row->ot_hours,
-                ), $actor, reason: $reason);
-            }
+                foreach ($rows as $row) {
+                    $this->save(new AttendanceData(
+                        $row->user_id,
+                        $workDate,
+                        $row->shift_id,
+                        $row->zone,
+                        $row->regular_hours,
+                        $row->ot_hours,
+                    ), $actor, reason: $reason);
+                }
 
-            return $rows->count();
-        });
+                return $rows->count();
+            });
+        } catch (UniqueConstraintViolationException) {
+            throw new BusinessRuleException('มีผู้อื่นกำลังลงเวรวันเดียวกัน กรุณาตรวจรายชื่อแล้วลองใหม่');
+        }
     }
 
     private function ensureReason(string $workDate, ?string $reason): void
