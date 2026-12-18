@@ -18,5 +18,7 @@ readonly class DashboardReport
         public int $openReviews,
         public LinenTrend $trend,
         public array $orgUnits,
+        public MachineAvailability $washers,
+        public MachineAvailability $dryers,
     ) {}
 }

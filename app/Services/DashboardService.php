@@ -5,7 +5,10 @@ namespace App\Services;
 use App\Data\DashboardMetrics;
 use App\Data\DashboardReport;
 use App\Data\LinenTrend;
+use App\Data\MachineAvailability;
 use App\Enums\LinenType;
+use App\Enums\MachineStatus;
+use App\Enums\MachineType;
 use App\Enums\SettingKey;
 use App\Enums\WashLoadStatus;
 use App\Models\DryLoad;
@@ -61,6 +64,8 @@ class DashboardService
                 + DryLoad::query()->where('needs_review', true)->count(),
             $this->linenTrend($days),
             $this->orgUnitFigures($receipts),
+            $this->machineAvailability(MachineType::Washer),
+            $this->machineAvailability(MachineType::Dryer),
         );
     }
 
@@ -269,6 +274,14 @@ class DashboardService
                 'capacity_pct' => $average === null ? null : DashboardMetrics::divide($average, $machine->capacity_kg),
             ];
         })->values()->all();
+    }
+
+    private function machineAvailability(MachineType $type): MachineAvailability
+    {
+        return new MachineAvailability(
+            Machine::query()->where('type', $type)->where('status', MachineStatus::Active)->count(),
+            Machine::query()->where('type', $type)->where('status', MachineStatus::Down)->count(),
+        );
     }
 
     /**

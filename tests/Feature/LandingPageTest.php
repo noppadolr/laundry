@@ -37,7 +37,8 @@ test('guests see totals and wards but no machine or person', function () {
         ->assertSeeInOrder(['สัดส่วนผ้าติดเชื้อ', '25.0%'])
         ->assertSeeInOrder(['ผ้าเปื้อนแยกหอผู้ป่วย', 'อายุรกรรมชาย', '400.0', '100.0%'])
         ->assertSee('มีรอบซักที่ไม่ผ่านเกณฑ์ 1 รอบ จาก 1 รอบ')
-        ->assertSee('มีเครื่องเสียหรือหยุดใช้ 1 เครื่อง')
+        ->assertSee('มีเครื่องซักเสียหรือหยุดใช้ 1 เครื่อง')
+        ->assertDontSee('มีเครื่องอบเสีย')
         ->assertDontSee(['สมหญิง', 'เครื่องซักลับ', 'รออะไหล่ลับ']);
 });
 
@@ -66,7 +67,9 @@ test('nothing needs attention when washes passed, attendance is recorded and the
 
     expect(app(ExecutiveSummaryService::class)->summary()->attention)->toBe([]);
 
-    $this->get(route('home'))->assertSee('ไม่มีเรื่องที่ต้องติดตามในช่วงนี้');
+    $this->get(route('home'))
+        ->assertSee('ไม่มีเรื่องที่ต้องติดตามในช่วงนี้')
+        ->assertSeeInOrder(['เวลาซักเฉลี่ย', '60.0', 'เวลาอบเฉลี่ย', '20.0']);
 });
 
 test('the summary is refreshed after five minutes', function () {

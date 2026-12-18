@@ -1,7 +1,9 @@
 <?php
 
+use App\Enums\MachineStatus;
 use App\Enums\UserRole;
 use App\Livewire\Dashboard;
+use App\Models\Machine;
 use App\Models\SoiledReceipt;
 use App\Models\User;
 use Livewire\Livewire;
@@ -64,3 +66,18 @@ test('infection control sees the dashboard without the export button', function 
 test('staff and admin cannot use the dashboard component', function (UserRole $role) {
     Livewire::actingAs(User::factory()->role($role)->create())->test(Dashboard::class)->assertForbidden();
 })->with([UserRole::Staff, UserRole::Admin]);
+
+test('the dashboard and the landing page count washers and dryers separately', function () {
+    Machine::factory()->washer()->count(3)->create();
+    Machine::factory()->washer()->create(['status' => MachineStatus::Inactive]);
+    Machine::factory()->dryer()->count(2)->create();
+    Machine::factory()->dryer()->down()->create();
+    $figures = [
+        'เครื่องซักที่พร้อมใช้', '>3 ', 'เสียหรือหยุดใช้ 0 เครื่อง',
+        'เครื่องอบที่พร้อมใช้', '>2 ', 'เสียหรือหยุดใช้ 1 เครื่อง',
+    ];
+
+    $this->get(route('home'))->assertSeeInOrder($figures, false);
+
+    Livewire::actingAs(User::factory()->executive()->create())->test(Dashboard::class)->assertSeeHtmlInOrder($figures);
+});

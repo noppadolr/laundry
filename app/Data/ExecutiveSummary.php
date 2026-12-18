@@ -19,8 +19,8 @@ readonly class ExecutiveSummary
         public LinenTrend $trend,
         public float $productivityTarget,
         public ?float $soiledChange,
-        public int $activeMachines,
-        public int $downMachines,
+        public MachineAvailability $washers,
+        public MachineAvailability $dryers,
         public array $attention,
         public array $orgUnits,
     ) {}

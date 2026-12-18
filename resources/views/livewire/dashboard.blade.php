@@ -1,3 +1,4 @@
+@use('App\Enums\MachineType')
 @use('App\Support\Figure')
 
 <div class="space-y-8">
@@ -26,6 +27,8 @@
         <x-stat label="เวลาซักเฉลี่ย" :value="Figure::number($total->averageWashMinutes())" unit="นาที" />
         <x-stat label="เวลาอบเฉลี่ย" :value="Figure::number($total->averageDryMinutes())" unit="นาที" :warning="$total->isDryingTooLong()" />
         <x-stat label="รอบที่ใช้น้ำหนักค่าเริ่มต้น" :value="Figure::percent($total->defaultWeightRate())" note="ยิ่งต่ำ ตัวเลขน้ำหนักซักยิ่งเชื่อถือได้" />
+        <x-machine-stat :type="MachineType::Washer" :availability="$report->washers" />
+        <x-machine-stat :type="MachineType::Dryer" :availability="$report->dryers" />
         <x-stat label="รายการรอตรวจ" :value="$report->openReviews" unit="รายการ" note="ทั้งหมด ณ ตอนนี้" :warning="$report->openReviews > 0" />
     </section>
 

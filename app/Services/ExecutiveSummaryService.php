@@ -5,8 +5,6 @@ namespace App\Services;
 use App\Data\DashboardMetrics;
 use App\Data\DashboardReport;
 use App\Data\ExecutiveSummary;
-use App\Enums\MachineStatus;
-use App\Models\Machine;
 use App\Support\Figure;
 
 class ExecutiveSummaryService
@@ -25,7 +23,6 @@ class ExecutiveSummaryService
             today()->subDays(self::DAYS)->toDateString(),
         );
         $target = $report->total->productivityTarget() ?? $this->dashboard->targetOn($to);
-        $downMachines = Machine::query()->where('status', MachineStatus::Down)->count();
 
         return new ExecutiveSummary(
             $from,
@@ -34,9 +31,9 @@ class ExecutiveSummaryService
             $report->trend,
             $target,
             $this->soiledChange($report, $previous),
-            Machine::query()->where('status', MachineStatus::Active)->count(),
-            $downMachines,
-            $this->attention($report, $target, $downMachines),
+            $report->washers,
+            $report->dryers,
+            $this->attention($report, $target),
             $report->orgUnits,
         );
     }
@@ -61,7 +58,7 @@ class ExecutiveSummaryService
     /**
      * @return array<int, string>
      */
-    private function attention(DashboardReport $report, float $target, int $downMachines): array
+    private function attention(DashboardReport $report, float $target): array
     {
         $total = $report->total;
         $failedWashes = $total->finishedWashes - $total->passedWashes;
@@ -71,7 +68,8 @@ class ExecutiveSummaryService
             "มีรอบซักที่ไม่ผ่านเกณฑ์ {$failedWashes} รอบ จาก {$total->finishedWashes} รอบ" => $failedWashes > 0,
             'ผลผลิต '.Figure::number($total->productivity()).' กก./ชม.คน ต่ำกว่าเป้าหมาย '.Figure::number($target) => $total->productivity() !== null && $total->productivity() < $target,
             'เวลาอบเฉลี่ย '.Figure::number($total->averageDryMinutes()).' นาที เกินค่าที่ตั้งไว้ '.Figure::number($total->averageDryLimit(), 0).' นาที' => $total->isDryingTooLong(),
-            "มีเครื่องเสียหรือหยุดใช้ {$downMachines} เครื่อง" => $downMachines > 0,
+            "มีเครื่องซักเสียหรือหยุดใช้ {$report->washers->down} เครื่อง" => $report->washers->down > 0,
+            "มีเครื่องอบเสียหรือหยุดใช้ {$report->dryers->down} เครื่อง" => $report->dryers->down > 0,
             "มีผ้าแต่ไม่มีการลงเวร {$daysWithoutAttendance} วัน ตัวเลขผลผลิตจึงอาจไม่ครบถ้วน" => $daysWithoutAttendance > 0,
         ]));
     }

@@ -1,3 +1,4 @@
+@use('App\Enums\MachineType')
 @use('App\Support\Figure')
 @use('App\Support\ThaiDate')
 
@@ -44,10 +45,12 @@
 
 <section class="space-y-6">
     <flux:heading size="lg" level="2">ข้อมูลที่ควรทราบ</flux:heading>
-    <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <x-stat label="เครื่องที่พร้อมใช้" :value="$summary->activeMachines" unit="เครื่อง" :note="'เสียหรือหยุดใช้ '.$summary->downMachines.' เครื่อง'" :warning="$summary->downMachines > 0" />
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <x-machine-stat :type="MachineType::Washer" :availability="$summary->washers" />
+        <x-machine-stat :type="MachineType::Dryer" :availability="$summary->dryers" />
         <x-stat label="อัตราซักซ้ำ" :value="Figure::percent($total->rewashRate())" note="คิดจากน้ำหนักซักทั้งหมด" />
         <x-stat label="ผ้าแห้งที่ได้" :value="Figure::number($total->dryKg, 0)" unit="กก." :note="'คิดเป็น '.Figure::percent($total->dryRatio()).' ของผ้าเปื้อน'" />
+        <x-stat label="เวลาซักเฉลี่ย" :value="Figure::number($total->averageWashMinutes())" unit="นาที" />
         <x-stat label="เวลาอบเฉลี่ย" :value="Figure::number($total->averageDryMinutes())" unit="นาที" :warning="$total->isDryingTooLong()" />
     </div>
     <x-linen-by-org-unit :org-units="$summary->orgUnits" class="rounded-xl border border-zinc-200 p-4 sm:p-6 dark:border-zinc-700" />
