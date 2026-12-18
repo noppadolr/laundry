@@ -9,6 +9,10 @@ class DashboardMetrics
 {
     public float $soiledKg = 0;
 
+    public float $generalKg = 0;
+
+    public float $infectiousKg = 0;
+
     public float $dryKg = 0;
 
     public float $hours = 0;

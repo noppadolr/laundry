@@ -29,6 +29,10 @@
         <x-stat label="รายการรอตรวจ" :value="$report->openReviews" unit="รายการ" note="ทั้งหมด ณ ตอนนี้" :warning="$report->openReviews > 0" />
     </section>
 
+    <x-linen-trend :trend="$report->trend" :total="$total" wire:key="trend-{{ $from }}-{{ $to }}" />
+
+    <x-linen-by-org-unit :org-units="$report->orgUnits" />
+
     <section class="space-y-4">
         <flux:heading size="lg">รายเครื่อง</flux:heading>
         <flux:table>

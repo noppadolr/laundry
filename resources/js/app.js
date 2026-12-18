@@ -1,9 +1,25 @@
 const pad = (number) => String(number).padStart(2, '0');
 
-/**
- * A date picker that shows Buddhist years. Its value stays an ISO date with the Gregorian year.
- */
 document.addEventListener('alpine:init', () => {
+    window.Alpine.data('trendChart', (count) => ({
+        active: null,
+
+        position(index) {
+            return count === 1 ? 50 : (index / (count - 1)) * 100;
+        },
+
+        point(event) {
+            const plot = this.$refs.plot.getBoundingClientRect();
+            const index = Math.round(((event.clientX - plot.left) / plot.width) * (count - 1));
+            this.active = Math.min(Math.max(index, 0), count - 1);
+        },
+
+        step(change) {
+            this.active = Math.min(Math.max((this.active ?? (change > 0 ? -1 : count)) + change, 0), count - 1);
+        },
+    }));
+
+    // A date picker that shows Buddhist years. Its value stays an ISO date with the Gregorian year.
     window.Alpine.data('thaiDateInput', (value) => ({
         value,
         year: new Date().getFullYear(),

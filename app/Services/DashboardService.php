@@ -4,13 +4,17 @@ namespace App\Services;
 
 use App\Data\DashboardMetrics;
 use App\Data\DashboardReport;
+use App\Data\LinenTrend;
+use App\Enums\LinenType;
 use App\Enums\SettingKey;
 use App\Enums\WashLoadStatus;
 use App\Models\DryLoad;
 use App\Models\Machine;
+use App\Models\OrgUnit;
 use App\Models\ShiftAttendance;
 use App\Models\SoiledReceipt;
 use App\Models\WashLoad;
+use App\Support\ThaiDate;
 use Carbon\CarbonPeriod;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -30,10 +34,11 @@ class DashboardService
             $days[$day->toDateString()] = new DashboardMetrics;
         }
 
+        $receipts = $this->receipts($from, $to);
         $washLoads = $this->finishedWashLoads($from, $to);
         $dryLoads = $this->finishedDryLoads($from, $to);
 
-        $this->addReceipts($days, $from, $to);
+        $this->addReceipts($days, $receipts);
         $this->addWashLoads($days, $washLoads);
         $this->addDryLoads($days, $dryLoads);
         $this->addAttendances($days, $from, $to);
@@ -54,6 +59,8 @@ class DashboardService
             SoiledReceipt::query()->where('needs_review', true)->count()
                 + WashLoad::query()->where('needs_review', true)->count()
                 + DryLoad::query()->where('needs_review', true)->count(),
+            $this->linenTrend($days),
+            $this->orgUnitFigures($receipts),
         );
     }
 
@@ -65,6 +72,17 @@ class DashboardService
         $hours = $this->settings->valueOn(SettingKey::ProductiveHoursPerDay, $date);
 
         return $hours > 0 ? $this->settings->valueOn(SettingKey::TargetKgPerPersonDay, $date) / $hours : 0;
+    }
+
+    /**
+     * @return Collection<int, SoiledReceipt>
+     */
+    private function receipts(string $from, string $to): Collection
+    {
+        return SoiledReceipt::query()
+            ->whereBetween('received_at', $this->range($from, $to))
+            ->get(['id', 'org_unit_id', 'linen_type', 'net_kg', 'received_at'])
+            ->toBase();
     }
 
     /**
@@ -93,14 +111,75 @@ class DashboardService
 
     /**
      * @param  array<string, DashboardMetrics>  $days
+     * @param  Collection<int, SoiledReceipt>  $receipts
      */
-    private function addReceipts(array $days, string $from, string $to): void
+    private function addReceipts(array $days, Collection $receipts): void
     {
-        $receipts = SoiledReceipt::query()->whereBetween('received_at', $this->range($from, $to))->get(['id', 'net_kg', 'received_at']);
-
         foreach ($receipts as $receipt) {
-            $days[$receipt->received_at->toDateString()]->soiledKg += $receipt->net_kg;
+            $day = $days[$receipt->received_at->toDateString()];
+            $day->soiledKg += $receipt->net_kg;
+
+            match ($receipt->linen_type) {
+                LinenType::General => $day->generalKg += $receipt->net_kg,
+                LinenType::Infectious => $day->infectiousKg += $receipt->net_kg,
+            };
         }
+    }
+
+    /**
+     * Show days up to a month, weeks up to half a year and months beyond that. Days that have not come yet are left out.
+     *
+     * @param  array<string, DashboardMetrics>  $days
+     */
+    private function linenTrend(array $days): LinenTrend
+    {
+        $interval = match (true) {
+            count($days) <= 31 => 'day',
+            count($days) <= 183 => 'week',
+            default => 'month',
+        };
+        $groups = collect($days)
+            ->filter(fn (DashboardMetrics $day, string $date) => $date <= today()->toDateString())
+            ->groupBy(fn (DashboardMetrics $day, string $date) => match ($interval) {
+                'day' => $date,
+                'week' => Carbon::parse($date)->startOfWeek(Carbon::MONDAY)->toDateString(),
+                'month' => substr($date, 0, 7),
+            }, preserveKeys: true);
+
+        return new LinenTrend($interval, $groups->map(function (Collection $group) use ($interval) {
+            $first = (string) $group->keys()->first();
+            $last = (string) $group->keys()->last();
+
+            return [
+                'label' => $interval === 'month' ? ThaiDate::shortMonth($first) : Carbon::parse($first)->format('j/n'),
+                'period' => $first === $last ? ThaiDate::date($first) : ThaiDate::date($first).' – '.ThaiDate::date($last),
+                'general' => $group->sum('generalKg') / $group->count(),
+                'infectious' => $group->sum('infectiousKg') / $group->count(),
+            ];
+        })->values()->all());
+    }
+
+    /**
+     * @param  Collection<int, SoiledReceipt>  $receipts
+     * @return array<int, array{code: string, name: string, general: float, infectious: float, total: float, share: float|null}>
+     */
+    private function orgUnitFigures(Collection $receipts): array
+    {
+        $orgUnits = OrgUnit::query()->whereKey($receipts->pluck('org_unit_id')->unique())->get()->keyBy('id');
+        $allKg = (float) $receipts->sum('net_kg');
+
+        return $receipts->groupBy('org_unit_id')->map(function (Collection $unitReceipts, int $orgUnitId) use ($orgUnits, $allKg) {
+            $total = (float) $unitReceipts->sum('net_kg');
+
+            return [
+                'code' => $orgUnits[$orgUnitId]->code,
+                'name' => $orgUnits[$orgUnitId]->name,
+                'general' => (float) $unitReceipts->where('linen_type', LinenType::General)->sum('net_kg'),
+                'infectious' => (float) $unitReceipts->where('linen_type', LinenType::Infectious)->sum('net_kg'),
+                'total' => $total,
+                'share' => DashboardMetrics::divide($total, $allKg),
+            ];
+        })->sortBy([['total', 'desc'], ['code', 'asc']])->values()->all();
     }
 
     /**

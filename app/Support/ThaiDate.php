@@ -11,6 +11,8 @@ class ThaiDate
 {
     private const YEAR_OFFSET = 543;
 
+    private const SHORT_MONTHS = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+
     public static function date(\DateTimeInterface|string|null $date): string
     {
         if ($date === null) {
@@ -25,6 +27,16 @@ class ThaiDate
     public static function dateTime(\DateTimeInterface|string|null $date): string
     {
         return $date === null ? '-' : self::date($date).' '.Carbon::parse($date)->format('H:i');
+    }
+
+    /**
+     * Short month and year for chart axes, such as "ธ.ค. 69".
+     */
+    public static function shortMonth(\DateTimeInterface|string $date): string
+    {
+        $date = Carbon::parse($date);
+
+        return self::SHORT_MONTHS[$date->month - 1].' '.substr((string) ($date->year + self::YEAR_OFFSET), -2);
     }
 
     /**

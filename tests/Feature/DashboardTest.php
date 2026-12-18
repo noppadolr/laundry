@@ -31,7 +31,7 @@ test('the CSV opens in Excel with Thai text and contains the figures of the rang
     expect($response->streamedContent())
         ->toStartWith("\xEF\xBB\xBF")
         ->toContain('ผ้าเปื้อน (กก.)')
-        ->toContain("{$today},1234.50,0.00,0.0%,0.00,-");
+        ->toContain("{$today},1234.50,1234.50,0.00,0.00,0.0%,0.00,-");
 });
 
 test('the export refuses a reversed or too long range', function (string $from, string $to) {

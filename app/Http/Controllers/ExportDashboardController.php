@@ -36,7 +36,7 @@ class ExportDashboardController extends Controller
             $write = fn (array $row) => fputcsv($file, $row, escape: '');
 
             $write([
-                'วันที่', 'ผ้าเปื้อน (กก.)', 'ผ้าแห้ง (กก.)', 'แห้งต่อเปื้อน', 'ชั่วโมงงาน', 'ผลผลิต (กก./ชม.คน)', 'เป้าหมาย (กก./ชม.คน)',
+                'วันที่', 'ผ้าเปื้อน (กก.)', 'ผ้าทั่วไป (กก.)', 'ผ้าติดเชื้อ (กก.)', 'ผ้าแห้ง (กก.)', 'แห้งต่อเปื้อน', 'ชั่วโมงงาน', 'ผลผลิต (กก./ชม.คน)', 'เป้าหมาย (กก./ชม.คน)',
                 'รอบซักที่จบ', 'อัตราผ่าน', 'อัตราซักซ้ำ', 'เวลาซักเฉลี่ย (นาที)', 'เวลาอบเฉลี่ย (นาที)', 'ใช้น้ำหนักค่าเริ่มต้น', 'หมายเหตุ',
             ]);
 
@@ -46,6 +46,16 @@ class ExportDashboardController extends Controller
             }
 
             $write(['รวม', ...$this->columns($report->total), '']);
+            $write([]);
+            $write(['รหัสหอ', 'หอ', 'ผ้าทั่วไป (กก.)', 'ผ้าติดเชื้อ (กก.)', 'รวม (กก.)', 'สัดส่วน']);
+
+            foreach ($report->orgUnits as $unit) {
+                $write([
+                    $unit['code'], $unit['name'], $this->plain($unit['general']), $this->plain($unit['infectious']),
+                    $this->plain($unit['total']), Figure::percent($unit['share']),
+                ]);
+            }
+
             $write([]);
             $write(['เครื่อง', 'ประเภท', 'จำนวนรอบ', 'น้ำหนักเฉลี่ย (กก.)', '% พิกัด']);
 
@@ -67,6 +77,8 @@ class ExportDashboardController extends Controller
     {
         return [
             $this->plain($metrics->soiledKg),
+            $this->plain($metrics->generalKg),
+            $this->plain($metrics->infectiousKg),
             $this->plain($metrics->dryKg),
             Figure::percent($metrics->dryRatio()),
             $this->plain($metrics->hours),

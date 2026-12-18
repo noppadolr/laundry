@@ -26,6 +26,9 @@
     --color-accent: var(--color-neutral-800);
     --color-accent-content: var(--color-neutral-800);
     --color-accent-foreground: var(--color-white);
+
+    --color-linen-general: #257de0;
+    --color-linen-infectious: #f47230;
 }
 
 @layer theme {
@@ -33,6 +36,9 @@
         --color-accent: var(--color-white);
         --color-accent-content: var(--color-white);
         --color-accent-foreground: var(--color-neutral-800);
+
+        --color-linen-general: #338ced;
+        --color-linen-infectious: #e76624;
     }
 }
 
