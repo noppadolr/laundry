@@ -37,7 +37,7 @@ class DryLoadService
             $machine = $this->lockMachines($data->machineId, $washerIds);
 
             if ($machine->type !== MachineType::Dryer) {
-                throw new BusinessRuleException("{$machine->name} ไม่ใช่เครื่องอบ");
+                throw new BusinessRuleException("{$machine->name} ไม่ใช่เครื่องอบผ้า");
             }
 
             if (! $machine->isActive()) {

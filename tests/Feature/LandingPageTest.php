@@ -37,8 +37,8 @@ test('guests see totals and wards but no machine or person', function () {
         ->assertSeeInOrder(['สัดส่วนผ้าติดเชื้อ', '25.0%'])
         ->assertSeeInOrder(['ผ้าเปื้อนแยกหอผู้ป่วย', 'อายุรกรรมชาย', '400.0', '100.0%'])
         ->assertSee('มีรอบซักที่ไม่ผ่านเกณฑ์ 1 รอบ จาก 1 รอบ')
-        ->assertSee('มีเครื่องซักเสียหรือหยุดใช้ 1 เครื่อง')
-        ->assertDontSee('มีเครื่องอบเสีย')
+        ->assertSee('มีเครื่องซักผ้าเสียหรือหยุดใช้ 1 เครื่อง')
+        ->assertDontSee('มีเครื่องอบผ้าเสีย')
         ->assertDontSee(['สมหญิง', 'เครื่องซักลับ', 'รออะไหล่ลับ']);
 });
 

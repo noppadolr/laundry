@@ -200,7 +200,7 @@ class WashLoadService
         $machine = Machine::query()->lockForUpdate()->findOrFail($machineId);
 
         if ($machine->type !== MachineType::Washer) {
-            throw new BusinessRuleException("{$machine->name} ไม่ใช่เครื่องซัก");
+            throw new BusinessRuleException("{$machine->name} ไม่ใช่เครื่องซักผ้า");
         }
 
         if (! $machine->isActive()) {

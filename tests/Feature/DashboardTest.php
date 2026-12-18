@@ -73,8 +73,8 @@ test('the dashboard and the landing page count washers and dryers separately', f
     Machine::factory()->dryer()->count(2)->create();
     Machine::factory()->dryer()->down()->create();
     $figures = [
-        'เครื่องซักที่พร้อมใช้', '>3 ', 'เสียหรือหยุดใช้ 0 เครื่อง',
-        'เครื่องอบที่พร้อมใช้', '>2 ', 'เสียหรือหยุดใช้ 1 เครื่อง',
+        'เครื่องซักผ้าที่พร้อมใช้', '>3 ', 'เสียหรือหยุดใช้ 0 เครื่อง',
+        'เครื่องอบผ้าที่พร้อมใช้', '>2 ', 'เสียหรือหยุดใช้ 1 เครื่อง',
     ];
 
     $this->get(route('home'))->assertSeeInOrder($figures, false);

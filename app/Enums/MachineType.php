@@ -10,8 +10,8 @@ enum MachineType: string
     public function label(): string
     {
         return match ($this) {
-            self::Washer => 'เครื่องซัก',
-            self::Dryer => 'เครื่องอบ',
+            self::Washer => 'เครื่องซักผ้า',
+            self::Dryer => 'เครื่องอบผ้า',
         };
     }
 }

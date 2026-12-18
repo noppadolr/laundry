@@ -68,8 +68,8 @@ class ExecutiveSummaryService
             "มีรอบซักที่ไม่ผ่านเกณฑ์ {$failedWashes} รอบ จาก {$total->finishedWashes} รอบ" => $failedWashes > 0,
             'ผลผลิต '.Figure::number($total->productivity()).' กก./ชม.คน ต่ำกว่าเป้าหมาย '.Figure::number($target) => $total->productivity() !== null && $total->productivity() < $target,
             'เวลาอบเฉลี่ย '.Figure::number($total->averageDryMinutes()).' นาที เกินค่าที่ตั้งไว้ '.Figure::number($total->averageDryLimit(), 0).' นาที' => $total->isDryingTooLong(),
-            "มีเครื่องซักเสียหรือหยุดใช้ {$report->washers->down} เครื่อง" => $report->washers->down > 0,
-            "มีเครื่องอบเสียหรือหยุดใช้ {$report->dryers->down} เครื่อง" => $report->dryers->down > 0,
+            "มีเครื่องซักผ้าเสียหรือหยุดใช้ {$report->washers->down} เครื่อง" => $report->washers->down > 0,
+            "มีเครื่องอบผ้าเสียหรือหยุดใช้ {$report->dryers->down} เครื่อง" => $report->dryers->down > 0,
             "มีผ้าแต่ไม่มีการลงเวร {$daysWithoutAttendance} วัน ตัวเลขผลผลิตจึงอาจไม่ครบถ้วน" => $daysWithoutAttendance > 0,
         ]));
     }
