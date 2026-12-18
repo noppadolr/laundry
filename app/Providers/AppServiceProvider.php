@@ -3,8 +3,20 @@
 namespace App\Providers;
 
 use App\Enums\Ability;
+use App\Models\Cart;
+use App\Models\DryLoad;
+use App\Models\Machine;
+use App\Models\OrgUnit;
+use App\Models\Setting;
+use App\Models\Shift;
+use App\Models\ShiftAttendance;
+use App\Models\SoiledReceipt;
 use App\Models\User;
+use App\Models\WashLoad;
+use App\Models\WashProgram;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -28,6 +40,27 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->configureDefaults();
         $this->configureAbilities();
+        $this->configureMorphMap();
+    }
+
+    /**
+     * Store short names instead of class names in polymorphic columns.
+     */
+    protected function configureMorphMap(): void
+    {
+        Relation::enforceMorphMap([
+            'user' => User::class,
+            'cart' => Cart::class,
+            'org_unit' => OrgUnit::class,
+            'machine' => Machine::class,
+            'wash_program' => WashProgram::class,
+            'shift' => Shift::class,
+            'setting' => Setting::class,
+            'shift_attendance' => ShiftAttendance::class,
+            'soiled_receipt' => SoiledReceipt::class,
+            'wash_load' => WashLoad::class,
+            'dry_load' => DryLoad::class,
+        ]);
     }
 
     /**
@@ -45,6 +78,8 @@ class AppServiceProvider extends ServiceProvider
      */
     protected function configureDefaults(): void
     {
+        Model::shouldBeStrict(! app()->isProduction());
+
         Date::use(CarbonImmutable::class);
 
         DB::prohibitDestructiveCommands(

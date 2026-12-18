@@ -1,0 +1,17 @@
+<?php
+
+namespace App\Enums;
+
+enum MachineType: string
+{
+    case Washer = 'washer';
+    case Dryer = 'dryer';
+
+    public function label(): string
+    {
+        return match ($this) {
+            self::Washer => 'เครื่องซัก',
+            self::Dryer => 'เครื่องอบ',
+        };
+    }
+}
