@@ -4,14 +4,9 @@
             <flux:heading size="xl">แก้ไขข้อมูลย้อนหลัง</flux:heading>
 
             @if ($type === 'soiled_receipt')
-                <flux:select wire:model="orgUnitId" label="หอ">
+                <flux:select wire:model="orgUnitId" label="หอผู้ป่วย">
                     @foreach ($orgUnits as $unit)
                         <option value="{{ $unit->id }}" wire:key="unit-{{ $unit->id }}">{{ $unit->code }} {{ $unit->name }}</option>
-                    @endforeach
-                </flux:select>
-                <flux:select wire:model="cartId" label="รถ">
-                    @foreach ($carts as $cart)
-                        <option value="{{ $cart->id }}" wire:key="cart-{{ $cart->id }}">{{ $cart->name }}</option>
                     @endforeach
                 </flux:select>
             @endif
@@ -25,7 +20,7 @@
             @endif
 
             @if ($type === 'soiled_receipt')
-                <flux:input wire:model="grossKg" label="น้ำหนักรวมรถ (กก.)" type="number" step="0.01" inputmode="decimal" />
+                <flux:input wire:model="netKg" label="น้ำหนักผ้า (กก.)" type="number" step="0.01" inputmode="decimal" />
             @elseif ($type === 'wash_load')
                 <flux:input wire:model="loadKg" label="น้ำหนักผ้า (กก.)" type="number" step="0.1" inputmode="decimal" />
                 <div class="grid grid-cols-2 gap-4">

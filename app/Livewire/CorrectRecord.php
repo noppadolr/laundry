@@ -7,7 +7,6 @@ use App\Data\WashCorrectionData;
 use App\Enums\Ability;
 use App\Enums\LinenType;
 use App\Livewire\Concerns\ShowsResult;
-use App\Models\Cart;
 use App\Models\DryLoad;
 use App\Models\OrgUnit;
 use App\Models\SoiledReceipt;
@@ -35,11 +34,9 @@ class CorrectRecord extends Component
 
     public string $orgUnitId = '';
 
-    public string $cartId = '';
-
     public string $linenType = '';
 
-    public string $grossKg = '';
+    public string $netKg = '';
 
     public string $loadKg = '';
 
@@ -84,7 +81,7 @@ class CorrectRecord extends Component
         $saved = $this->attempt(fn () => match ($this->type) {
             'soiled_receipt' => $corrections->correctReceipt(
                 SoiledReceipt::query()->findOrFail($this->recordId),
-                new ReceiptData((int) $this->orgUnitId, (int) $this->cartId, LinenType::from($this->linenType), (float) $this->grossKg),
+                new ReceiptData((int) $this->orgUnitId, LinenType::from($this->linenType), (float) $this->netKg),
                 $this->reason,
                 Auth::user(),
             ),
@@ -113,16 +110,14 @@ class CorrectRecord extends Component
     {
         return view('livewire.correct-record', [
             'orgUnits' => $this->type === 'soiled_receipt' ? OrgUnit::query()->orderBy('code')->get() : collect(),
-            'carts' => $this->type === 'soiled_receipt' ? Cart::query()->orderBy('name')->get() : collect(),
         ]);
     }
 
     private function fillReceipt(SoiledReceipt $receipt): void
     {
         $this->orgUnitId = (string) $receipt->org_unit_id;
-        $this->cartId = (string) $receipt->cart_id;
         $this->linenType = $receipt->linen_type->value;
-        $this->grossKg = (string) $receipt->gross_kg;
+        $this->netKg = (string) $receipt->net_kg;
     }
 
     private function fillWashLoad(WashLoad $load): void
@@ -143,9 +138,8 @@ class CorrectRecord extends Component
             ...match ($this->type) {
                 'soiled_receipt' => [
                     'orgUnitId' => ['required', Rule::exists('org_units', 'id')],
-                    'cartId' => ['required', Rule::exists('carts', 'id')],
                     'linenType' => ['required', Rule::enum(LinenType::class)],
-                    'grossKg' => ['required', 'numeric', 'gt:0', 'max:2000'],
+                    'netKg' => ['required', 'numeric', 'gt:0', 'max:2000'],
                 ],
                 'wash_load' => [
                     'linenType' => ['required', Rule::enum(LinenType::class)],

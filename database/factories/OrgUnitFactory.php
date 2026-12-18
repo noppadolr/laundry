@@ -2,7 +2,6 @@
 
 namespace Database\Factories;
 
-use App\Models\Cart;
 use App\Models\OrgUnit;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -20,8 +19,7 @@ class OrgUnitFactory extends Factory
 
         return [
             'code' => $code,
-            'name' => 'หอ '.$code,
-            'default_cart_id' => Cart::factory(),
+            'name' => 'หอผู้ป่วย '.$code,
             'is_active' => true,
         ];
     }

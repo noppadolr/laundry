@@ -7,7 +7,7 @@
         <x-page-heading title="พิมพ์ป้าย QR" description="กระดาษ A4 หน้าละ 6 ป้าย">
             <flux:select wire:model.live="show" label="แสดง" class="w-44!">
                 <option value="machines">เครื่อง</option>
-                <option value="units">หอ</option>
+                <option value="units">หอผู้ป่วย</option>
             </flux:select>
             <flux:button x-on:click="window.print()" variant="primary" icon="printer">พิมพ์</flux:button>
         </x-page-heading>

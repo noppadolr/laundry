@@ -3,7 +3,6 @@
 namespace Database\Seeders;
 
 use App\Enums\UserRole;
-use App\Models\Cart;
 use App\Models\OrgUnit;
 use App\Models\User;
 use Illuminate\Database\Seeder;
@@ -33,10 +32,8 @@ class DemoSeeder extends Seeder
             ]);
         }
 
-        $cart = Cart::query()->firstOrCreate(['name' => 'รถทดลอง 1'], ['tare_kg' => 20]);
-
-        foreach (['DEMO1' => 'หอทดลอง 1', 'DEMO2' => 'หอทดลอง 2'] as $code => $name) {
-            OrgUnit::query()->firstOrCreate(['code' => $code], ['name' => $name, 'default_cart_id' => $cart->id]);
+        foreach (['DEMO1' => 'หอผู้ป่วยทดลอง 1', 'DEMO2' => 'หอผู้ป่วยทดลอง 2'] as $code => $name) {
+            OrgUnit::query()->firstOrCreate(['code' => $code], ['name' => $name]);
         }
     }
 }

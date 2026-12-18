@@ -14,18 +14,14 @@ use Illuminate\Support\Carbon;
 /**
  * @property int $id
  * @property int $org_unit_id
- * @property int $cart_id
  * @property LinenType $linen_type
- * @property float $gross_kg
- * @property float $tare_kg
  * @property float $net_kg
  * @property Carbon $received_at
  * @property int $recorded_by
  * @property-read OrgUnit $orgUnit
- * @property-read Cart $cart
  * @property-read User $recorder
  */
-#[Fillable(['org_unit_id', 'cart_id', 'linen_type', 'gross_kg', 'tare_kg', 'net_kg', 'received_at', 'recorded_by'])]
+#[Fillable(['org_unit_id', 'linen_type', 'net_kg', 'received_at', 'recorded_by'])]
 class SoiledReceipt extends Model
 {
     /** @use HasFactory<SoiledReceiptFactory> */
@@ -38,8 +34,6 @@ class SoiledReceipt extends Model
     {
         return [
             'linen_type' => LinenType::class,
-            'gross_kg' => 'float',
-            'tare_kg' => 'float',
             'net_kg' => 'float',
             'received_at' => 'datetime',
             'needs_review' => 'boolean',
@@ -52,14 +46,6 @@ class SoiledReceipt extends Model
     public function orgUnit(): BelongsTo
     {
         return $this->belongsTo(OrgUnit::class);
-    }
-
-    /**
-     * @return BelongsTo<Cart, $this>
-     */
-    public function cart(): BelongsTo
-    {
-        return $this->belongsTo(Cart::class);
     }
 
     /**

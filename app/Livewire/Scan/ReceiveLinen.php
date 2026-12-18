@@ -7,7 +7,6 @@ use App\Enums\Ability;
 use App\Enums\LinenType;
 use App\Enums\Zone;
 use App\Livewire\Concerns\ShowsResult;
-use App\Models\Cart;
 use App\Models\OrgUnit;
 use App\Services\AttendanceService;
 use App\Services\SoiledReceiptService;
@@ -31,11 +30,9 @@ class ReceiveLinen extends Component
 
     public string $orgUnitId = '';
 
-    public string $cartId = '';
-
     public string $linenType = '';
 
-    public string $grossKg = '';
+    public string $netKg = '';
 
     public bool $showConfirm = false;
 
@@ -49,17 +46,7 @@ class ReceiveLinen extends Component
         if ($orgUnit?->exists) {
             $this->isScanned = true;
             $this->orgUnitId = (string) $orgUnit->id;
-            $this->updatedOrgUnitId();
         }
-    }
-
-    /**
-     * Select the cart that normally serves the ward.
-     */
-    public function updatedOrgUnitId(): void
-    {
-        $cart = OrgUnit::query()->with('defaultCart')->find($this->orgUnitId)?->defaultCart;
-        $this->cartId = $cart?->is_active ? (string) $cart->id : '';
     }
 
     public function confirm(): void
@@ -76,13 +63,12 @@ class ReceiveLinen extends Component
         $this->attempt(function () use ($receipts) {
             $receipt = $receipts->record(new ReceiptData(
                 (int) $this->orgUnitId,
-                (int) $this->cartId,
                 LinenType::from($this->linenType),
-                (float) $this->grossKg,
+                (float) $this->netKg,
             ), Auth::user());
 
-            $this->reset('linenType', 'grossKg');
-            $this->showSuccess('บันทึกรับผ้าแล้ว', "น้ำหนักผ้าสุทธิ {$receipt->net_kg} กก.");
+            $this->reset('linenType', 'netKg');
+            $this->showSuccess('บันทึกรับผ้าแล้ว', "น้ำหนักผ้า {$receipt->net_kg} กก.");
         });
     }
 
@@ -91,7 +77,6 @@ class ReceiveLinen extends Component
         return view('livewire.scan.receive-linen', [
             'orgUnit' => OrgUnit::query()->find($this->orgUnitId),
             'orgUnits' => $this->isScanned ? collect() : OrgUnit::query()->where('is_active', true)->orderBy('code')->get(),
-            'carts' => Cart::query()->where('is_active', true)->orderBy('name')->get(),
             'zoneIssue' => $attendance->zoneIssue(Auth::user(), Zone::Dirty),
         ]);
     }
@@ -103,9 +88,8 @@ class ReceiveLinen extends Component
     {
         return [
             'orgUnitId' => ['required', Rule::exists('org_units', 'id')],
-            'cartId' => ['required', Rule::exists('carts', 'id')],
             'linenType' => ['required', Rule::enum(LinenType::class)],
-            'grossKg' => ['required', 'numeric', 'gt:0', 'max:2000'],
+            'netKg' => ['required', 'numeric', 'gt:0', 'max:2000'],
         ];
     }
 }

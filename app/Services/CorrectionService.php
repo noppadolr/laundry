@@ -8,7 +8,6 @@ use App\Enums\LinenType;
 use App\Enums\ReviewReason;
 use App\Enums\WashLoadStatus;
 use App\Exceptions\BusinessRuleException;
-use App\Models\Cart;
 use App\Models\DryLoad;
 use App\Models\Machine;
 use App\Models\SoiledReceipt;
@@ -36,17 +35,10 @@ class CorrectionService
         return DB::transaction(function () use ($receipt, $data, $reason, $actor) {
             $receipt = SoiledReceipt::query()->lockForUpdate()->findOrFail($receipt->id);
 
-            $tareKg = $data->cartId === $receipt->cart_id
-                ? $receipt->tare_kg
-                : Cart::query()->findOrFail($data->cartId)->tare_kg;
-
             $receipt->fill([
                 'org_unit_id' => $data->orgUnitId,
-                'cart_id' => $data->cartId,
                 'linen_type' => $data->linenType,
-                'gross_kg' => $data->grossKg,
-                'tare_kg' => $tareKg,
-                'net_kg' => SoiledReceiptService::netKg($data->grossKg, $tareKg),
+                'net_kg' => SoiledReceiptService::netKg($data->netKg),
             ]);
             $this->audit->save($actor, $receipt, 'receipt.corrected', $reason);
 

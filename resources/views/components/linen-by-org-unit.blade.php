@@ -6,8 +6,8 @@
 <section {{ $attributes->class('space-y-4') }} data-test="linen-by-org-unit">
     <div class="flex flex-wrap items-end justify-between gap-3">
         <div>
-            <flux:heading size="lg">ผ้าเปื้อนแยกหอ</flux:heading>
-            <flux:text>กก. รวมทั้งช่วงที่เลือก เฉพาะหอที่มีการส่งผ้า</flux:text>
+            <flux:heading size="lg">ผ้าเปื้อนแยกหอผู้ป่วย</flux:heading>
+            <flux:text>กก. รวมทั้งช่วงที่เลือก เฉพาะหอผู้ป่วยที่มีการส่งผ้า</flux:text>
         </div>
         <x-linen-legend />
     </div>
@@ -43,7 +43,7 @@
             <summary class="cursor-pointer text-sm text-zinc-600 dark:text-zinc-300">ดูเป็นตาราง</summary>
             <flux:table class="mt-2">
                 <flux:table.columns>
-                    <flux:table.column>หอ</flux:table.column>
+                    <flux:table.column>หอผู้ป่วย</flux:table.column>
                     <flux:table.column align="end">ผ้าทั่วไป (กก.)</flux:table.column>
                     <flux:table.column align="end">ผ้าติดเชื้อ (กก.)</flux:table.column>
                     <flux:table.column align="end">รวม (กก.)</flux:table.column>

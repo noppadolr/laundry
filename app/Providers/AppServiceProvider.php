@@ -3,7 +3,6 @@
 namespace App\Providers;
 
 use App\Enums\Ability;
-use App\Models\Cart;
 use App\Models\DryLoad;
 use App\Models\Machine;
 use App\Models\OrgUnit;
@@ -50,7 +49,6 @@ class AppServiceProvider extends ServiceProvider
     {
         Relation::enforceMorphMap([
             'user' => User::class,
-            'cart' => Cart::class,
             'org_unit' => OrgUnit::class,
             'machine' => Machine::class,
             'wash_program' => WashProgram::class,

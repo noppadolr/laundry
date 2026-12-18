@@ -47,7 +47,7 @@ class ExportDashboardController extends Controller
 
             $write(['รวม', ...$this->columns($report->total), '']);
             $write([]);
-            $write(['รหัสหอ', 'หอ', 'ผ้าทั่วไป (กก.)', 'ผ้าติดเชื้อ (กก.)', 'รวม (กก.)', 'สัดส่วน']);
+            $write(['รหัสหอผู้ป่วย', 'หอผู้ป่วย', 'ผ้าทั่วไป (กก.)', 'ผ้าติดเชื้อ (กก.)', 'รวม (กก.)', 'สัดส่วน']);
 
             foreach ($report->orgUnits as $unit) {
                 $write([

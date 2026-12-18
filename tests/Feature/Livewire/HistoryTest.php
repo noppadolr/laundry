@@ -26,12 +26,12 @@ test('each tab lists its own records', function () {
     $receipt = SoiledReceipt::factory()->create();
     DryLoad::factory()->finished(43.21)->create();
     $user = User::factory()->supervisor()->create();
-    app(AuditLogger::class)->record($user, $receipt, 'receipt.corrected', ['gross_kg' => 1], ['gross_kg' => 2], 'เหตุผลทดสอบ');
+    app(AuditLogger::class)->record($user, $receipt, 'receipt.corrected', ['net_kg' => 1], ['net_kg' => 2], 'เหตุผลทดสอบ');
 
     Livewire::actingAs($user)->test(History::class)
         ->set('tab', 'receipts')->assertSee($receipt->orgUnit->name)
         ->set('tab', 'dry')->assertSee('43.21')
-        ->set('tab', 'changes')->assertSee('เหตุผลทดสอบ')->assertSee('gross_kg: 2');
+        ->set('tab', 'changes')->assertSee('เหตุผลทดสอบ')->assertSee('net_kg: 2');
 
     expect(AuditLog::query()->count())->toBe(1);
 });

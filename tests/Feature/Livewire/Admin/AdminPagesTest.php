@@ -2,7 +2,6 @@
 
 use App\Enums\SettingKey;
 use App\Enums\UserRole;
-use App\Livewire\Admin\Carts;
 use App\Livewire\Admin\Labels;
 use App\Livewire\Admin\Machines;
 use App\Livewire\Admin\OrgUnits;
@@ -10,7 +9,6 @@ use App\Livewire\Admin\Programs;
 use App\Livewire\Admin\Settings;
 use App\Livewire\Admin\Shifts;
 use App\Livewire\Admin\Users;
-use App\Models\Cart;
 use App\Models\Machine;
 use App\Models\OrgUnit;
 use App\Models\Shift;
@@ -24,7 +22,7 @@ test('no other role can use an admin component directly', function (string $comp
     foreach ([UserRole::Staff, UserRole::Supervisor, UserRole::InfectionControl, UserRole::Executive] as $role) {
         Livewire::actingAs(User::factory()->role($role)->create())->test($component)->assertForbidden();
     }
-})->with([Users::class, Machines::class, OrgUnits::class, Carts::class, Shifts::class, Programs::class, Settings::class, Labels::class]);
+})->with([Users::class, Machines::class, OrgUnits::class, Shifts::class, Programs::class, Settings::class, Labels::class]);
 
 test('the admin creates a user who must change the temporary password', function () {
     Livewire::actingAs(User::factory()->admin()->create())->test(Users::class)
@@ -71,7 +69,7 @@ test('wards are imported from UTF-8 and Thai Excel files and existing codes stay
         ->set('file', UploadedFile::fake()->createWithContent('wards.csv', $contents))
         ->call('import')
         ->assertHasNoErrors()
-        ->assertSee('เพิ่ม 1 หอ');
+        ->assertSee('เพิ่ม 1 หอผู้ป่วย');
 
     $this->assertDatabaseHas('org_units', ['code' => 'W01', 'name' => 'ชื่อเดิม']);
     $this->assertDatabaseHas('org_units', ['code' => 'W02', 'name' => 'หอผู้ป่วยชาย']);
@@ -90,7 +88,7 @@ test('a file with an invalid row imports nothing and names the row', function (s
     'wrong header' => ["รหัส,ชื่อ\nW01,หอ 1\n", 'code,name'],
 ]);
 
-test('machines, carts and shifts can be added and edited', function () {
+test('machines and shifts can be added and edited', function () {
     $this->seed(ProductionSeeder::class);
     $admin = User::factory()->admin()->create();
 
@@ -105,10 +103,6 @@ test('machines, carts and shifts can be added and edited', function () {
         ->set('code', 'W6')->set('name', 'เครื่องซัก W6')->set('type', 'washer')->set('capacityLb', '50')->set('capacityKg', '23')
         ->call('save')->assertHasNoErrors();
     $this->assertDatabaseHas('machines', ['code' => 'W6', 'status' => 'active']);
-
-    Livewire::actingAs($admin)->test(Carts::class)
-        ->call('add')->set('name', 'รถ 1')->set('tareKg', '18.5')->call('save')->assertHasNoErrors();
-    expect(Cart::sole()->tare_kg)->toBe(18.5);
 
     $shift = Shift::query()->where('name', 'เวรเช้า')->sole();
     Livewire::actingAs($admin)->test(Shifts::class)

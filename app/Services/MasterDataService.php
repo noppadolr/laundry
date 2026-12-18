@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Exceptions\BusinessRuleException;
-use App\Models\Cart;
 use App\Models\Machine;
 use App\Models\OrgUnit;
 use App\Models\Shift;
@@ -16,15 +15,15 @@ class MasterDataService
     public function __construct(private AuditLogger $audit) {}
 
     /**
-     * Create or edit a machine, ward, cart or shift, and audit the change.
+     * Create or edit a machine, ward or shift, and audit the change.
      *
-     * @template TModel of Machine|OrgUnit|Cart|Shift
+     * @template TModel of Machine|OrgUnit|Shift
      *
      * @param  TModel  $record
      * @param  array<string, mixed>  $attributes
      * @return TModel
      */
-    public function save(Machine|OrgUnit|Cart|Shift $record, array $attributes, User $actor): Machine|OrgUnit|Cart|Shift
+    public function save(Machine|OrgUnit|Shift $record, array $attributes, User $actor): Machine|OrgUnit|Shift
     {
         return DB::transaction(function () use ($record, $attributes, $actor) {
             $action = $record->getMorphClass().($record->exists ? '.updated' : '.created');
@@ -87,7 +86,7 @@ class MasterDataService
             [$code, $name] = [$cells[0], $cells[1] ?? ''];
 
             if ($code === '' || $name === '' || mb_strlen($code) > 30 || mb_strlen($name) > 255) {
-                throw new BusinessRuleException("บรรทัดที่ {$number}: ต้องมีรหัสไม่เกิน 30 ตัวอักษร และชื่อหอ");
+                throw new BusinessRuleException("บรรทัดที่ {$number}: ต้องมีรหัสไม่เกิน 30 ตัวอักษร และชื่อหอผู้ป่วย");
             }
 
             if (isset($rows[$code])) {
@@ -98,7 +97,7 @@ class MasterDataService
         }
 
         if ($rows === []) {
-            throw new BusinessRuleException('ไม่พบรายชื่อหอในไฟล์');
+            throw new BusinessRuleException('ไม่พบรายชื่อหอผู้ป่วยในไฟล์');
         }
 
         return $rows;

@@ -44,7 +44,6 @@ Route::middleware(['auth', 'password.changed'])->group(function () {
             Route::livewire('users', Admin\Users::class)->name('users');
             Route::livewire('machines', Admin\Machines::class)->name('machines');
             Route::livewire('org-units', Admin\OrgUnits::class)->name('org-units');
-            Route::livewire('carts', Admin\Carts::class)->name('carts');
             Route::livewire('shifts', Admin\Shifts::class)->name('shifts');
             Route::livewire('settings', Admin\Settings::class)->name('settings');
             Route::livewire('labels', Admin\Labels::class)->name('labels');

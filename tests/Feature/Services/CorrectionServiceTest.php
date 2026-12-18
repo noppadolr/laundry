@@ -29,7 +29,7 @@ test('a correction without a reason changes nothing', function () {
     expect(fn () => $service->correctDryLoad($dryLoad, 10, '', $supervisor))->toThrow(BusinessRuleException::class);
     expect(fn () => $service->correctReceipt(
         $receipt,
-        new ReceiptData($receipt->org_unit_id, $receipt->cart_id, LinenType::General, 99),
+        new ReceiptData($receipt->org_unit_id, LinenType::General, 99),
         '',
         $supervisor,
     ))->toThrow(BusinessRuleException::class);
@@ -38,13 +38,13 @@ test('a correction without a reason changes nothing', function () {
     $this->assertDatabaseEmpty('audit_logs');
 });
 
-test('correcting a receipt recalculates the net weight and records old and new values', function () {
+test('correcting a receipt saves the weight and records old and new values', function () {
     $receipt = SoiledReceipt::factory()->create();
     $supervisor = User::factory()->supervisor()->create();
 
     app(CorrectionService::class)->correctReceipt(
         $receipt,
-        new ReceiptData($receipt->org_unit_id, $receipt->cart_id, LinenType::General, 80),
+        new ReceiptData($receipt->org_unit_id, LinenType::General, 60),
         'อ่านตาชั่งผิด',
         $supervisor,
     );
@@ -53,8 +53,8 @@ test('correcting a receipt recalculates the net weight and records old and new v
     expect($receipt->refresh()->net_kg)->toBe(60.0);
     expect($log->user_id)->toBe($supervisor->id);
     expect($log->reason)->toBe('อ่านตาชั่งผิด');
-    expect($log->old_values)->toEqual(['gross_kg' => 70, 'net_kg' => 50]);
-    expect($log->new_values)->toEqual(['gross_kg' => 80, 'net_kg' => 60]);
+    expect($log->old_values)->toEqual(['net_kg' => 50]);
+    expect($log->new_values)->toEqual(['net_kg' => 60]);
 });
 
 test('correcting the measured values recalculates the result of a load that was not dried', function (string $state, float $temperature, WashLoadStatus $expected) {

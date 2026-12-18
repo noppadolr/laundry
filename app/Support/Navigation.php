@@ -30,7 +30,6 @@ class Navigation
                 ['ผู้ใช้', 'user-group', 'admin.users', Ability::ManageSystem],
                 ['เครื่อง', 'cog-6-tooth', 'admin.machines', Ability::ManageSystem],
                 ['หอผู้ป่วย', 'building-office-2', 'admin.org-units', Ability::ManageSystem],
-                ['รถ', 'truck', 'admin.carts', Ability::ManageSystem],
                 ['เวร', 'calendar-days', 'admin.shifts', Ability::ManageSystem],
                 ['โปรแกรมซัก', 'beaker', 'admin.programs', Ability::ManagePrograms],
                 ['ค่าตั้ง', 'adjustments-horizontal', 'admin.settings', Ability::ManageSystem],

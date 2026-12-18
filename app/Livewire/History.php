@@ -50,7 +50,7 @@ class History extends Component
         $range = $this->dateTimeRange();
 
         $records = match ($this->tab) {
-            'receipts' => SoiledReceipt::query()->with(['orgUnit', 'cart', 'recorder'])->whereBetween('received_at', $range)->latest('received_at'),
+            'receipts' => SoiledReceipt::query()->with(['orgUnit', 'recorder'])->whereBetween('received_at', $range)->latest('received_at'),
             'dry' => DryLoad::query()->with(['machine', 'starter', 'finisher', 'washLoads.machine'])->whereBetween('started_at', $range)->latest('started_at'),
             'changes' => AuditLog::query()->with('user')
                 ->whereIn('auditable_type', ['soiled_receipt', 'wash_load', 'dry_load', 'shift_attendance'])

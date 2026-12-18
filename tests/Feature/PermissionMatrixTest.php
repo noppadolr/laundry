@@ -41,7 +41,6 @@ dataset('pages', [
     'admin.users' => ['admin.users', ['admin']],
     'admin.machines' => ['admin.machines', ['admin']],
     'admin.org-units' => ['admin.org-units', ['admin']],
-    'admin.carts' => ['admin.carts', ['admin']],
     'admin.shifts' => ['admin.shifts', ['admin']],
     'admin.programs' => ['admin.programs', ['admin']],
     'admin.settings' => ['admin.settings', ['admin']],

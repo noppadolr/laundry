@@ -3,18 +3,16 @@
 use App\Data\ReceiptData;
 use App\Enums\LinenType;
 use App\Exceptions\BusinessRuleException;
-use App\Models\Cart;
 use App\Models\OrgUnit;
 use App\Models\ShiftAttendance;
 use App\Models\User;
 use App\Services\SoiledReceiptService;
 
-test('the net weight is the gross weight without the cart', function () {
+test('the linen weight is saved as entered', function () {
     $user = ShiftAttendance::factory()->dirty()->create()->user;
-    $cart = Cart::factory()->create(['tare_kg' => 18.5]);
 
     $receipt = app(SoiledReceiptService::class)->record(
-        new ReceiptData(OrgUnit::factory()->create()->id, $cart->id, LinenType::General, 60.2),
+        new ReceiptData(OrgUnit::factory()->create()->id, LinenType::General, 41.7),
         $user,
     );
 
@@ -22,12 +20,12 @@ test('the net weight is the gross weight without the cart', function () {
     expect($receipt->needs_review)->toBeFalse();
 });
 
-test('a gross weight that does not exceed the cart is refused', function (float $grossKg) {
+test('a weight that is not above zero is refused', function (float $netKg) {
     $unit = OrgUnit::factory()->create();
 
     expect(fn () => app(SoiledReceiptService::class)->record(
-        new ReceiptData($unit->id, $unit->default_cart_id, LinenType::General, $grossKg),
+        new ReceiptData($unit->id, LinenType::General, $netKg),
         User::factory()->create(),
-    ))->toThrow(BusinessRuleException::class, 'ต้องมากกว่าน้ำหนักรถ');
+    ))->toThrow(BusinessRuleException::class, 'น้ำหนักผ้าต้องมากกว่า 0');
     $this->assertDatabaseEmpty('soiled_receipts');
-})->with(['equal to the cart' => 20.0, 'below the cart' => 19.9]);
+})->with(['zero' => 0.0, 'negative' => -1.0, 'rounds to zero' => 0.004]);

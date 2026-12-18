@@ -5,7 +5,6 @@ namespace App\Livewire\Admin;
 use App\Enums\Ability;
 use App\Livewire\Concerns\HasPerPage;
 use App\Livewire\Concerns\ShowsResult;
-use App\Models\Cart;
 use App\Models\OrgUnit;
 use App\Services\MasterDataService;
 use Illuminate\Contracts\View\View;
@@ -28,8 +27,6 @@ class OrgUnits extends Component
     public string $code = '';
 
     public string $name = '';
-
-    public string $defaultCartId = '';
 
     public bool $isActive = true;
 
@@ -57,7 +54,6 @@ class OrgUnits extends Component
         $this->orgUnitId = $unit->id;
         $this->code = $unit->code;
         $this->name = $unit->name;
-        $this->defaultCartId = (string) $unit->default_cart_id;
         $this->isActive = $unit->is_active;
         $this->showForm = true;
     }
@@ -67,7 +63,6 @@ class OrgUnits extends Component
         $this->validate([
             'code' => ['required', 'string', 'max:30', Rule::unique('org_units', 'code')->ignore($this->orgUnitId)],
             'name' => ['required', 'string', 'max:255'],
-            'defaultCartId' => ['nullable', Rule::exists('carts', 'id')],
         ]);
         $this->showForm = false;
 
@@ -76,10 +71,9 @@ class OrgUnits extends Component
             $masterData->save($unit, [
                 'code' => $this->code,
                 'name' => $this->name,
-                'default_cart_id' => $this->defaultCartId === '' ? null : (int) $this->defaultCartId,
                 'is_active' => $this->isActive,
             ], Auth::user());
-            $this->showSuccess('บันทึกหอแล้ว', $unit->name);
+            $this->showSuccess('บันทึกหอผู้ป่วยแล้ว', $unit->name);
         });
     }
 
@@ -93,7 +87,7 @@ class OrgUnits extends Component
 
         $this->attempt(function () use ($masterData) {
             $result = $masterData->importOrgUnits((string) $this->file?->get(), Auth::user());
-            $this->showSuccess('นำเข้าหอแล้ว', "เพิ่ม {$result['created']} หอ ข้ามรหัสที่มีอยู่แล้ว {$result['skipped']} หอ");
+            $this->showSuccess('นำเข้าหอผู้ป่วยแล้ว', "เพิ่ม {$result['created']} หอผู้ป่วย ข้ามรหัสที่มีอยู่แล้ว {$result['skipped']} หอผู้ป่วย");
         });
         $this->reset('file');
     }
@@ -101,14 +95,13 @@ class OrgUnits extends Component
     public function render(): View
     {
         return view('livewire.admin.org-units', [
-            'orgUnits' => OrgUnit::query()->with('defaultCart')->orderBy('code')->paginate($this->perPage),
-            'carts' => Cart::query()->where('is_active', true)->orderBy('name')->get(),
+            'orgUnits' => OrgUnit::query()->orderBy('code')->paginate($this->perPage),
         ]);
     }
 
     private function resetForm(): void
     {
-        $this->reset('orgUnitId', 'code', 'name', 'defaultCartId', 'isActive');
+        $this->reset('orgUnitId', 'code', 'name', 'isActive');
         $this->resetValidation();
     }
 }

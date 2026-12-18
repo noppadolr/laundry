@@ -12,7 +12,7 @@
     <flux:table :paginate="$records" wire:key="table-{{ $tab }}">
         @if ($tab === 'receipts')
             <flux:table.columns>
-                @foreach (['เวลารับ', 'หอ', 'ประเภทผ้า', 'รถ', 'รวม (กก.)', 'หักรถ', 'สุทธิ', 'ผู้บันทึก', ''] as $column)
+                @foreach (['เวลารับ', 'หอผู้ป่วย', 'ประเภทผ้า', 'น้ำหนักผ้า (กก.)', 'ผู้บันทึก', ''] as $column)
                     <flux:table.column>{{ $column }}</flux:table.column>
                 @endforeach
             </flux:table.columns>
@@ -22,15 +22,12 @@
                         <flux:table.cell>{{ \App\Support\ThaiDate::dateTime($record->received_at) }}</flux:table.cell>
                         <flux:table.cell>{{ $record->orgUnit->name }}</flux:table.cell>
                         <flux:table.cell>{{ $record->linen_type->label() }}</flux:table.cell>
-                        <flux:table.cell>{{ $record->cart->name }}</flux:table.cell>
-                        <flux:table.cell>{{ $record->gross_kg }}</flux:table.cell>
-                        <flux:table.cell>{{ $record->tare_kg }}</flux:table.cell>
                         <flux:table.cell variant="strong">{{ $record->net_kg }}</flux:table.cell>
                         <flux:table.cell>{{ $record->recorder->name }}</flux:table.cell>
                         <flux:table.cell><x-record-actions :record="$record" type="soiled_receipt" :can-correct="$canCorrect" /></flux:table.cell>
                     </flux:table.row>
                 @empty
-                    <flux:table.row><flux:table.cell colspan="9">ไม่มีข้อมูลในช่วงนี้</flux:table.cell></flux:table.row>
+                    <flux:table.row><flux:table.cell colspan="6">ไม่มีข้อมูลในช่วงนี้</flux:table.cell></flux:table.row>
                 @endforelse
             </flux:table.rows>
         @elseif ($tab === 'dry')
