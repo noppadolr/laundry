@@ -77,3 +77,29 @@ test('only staff and supervisors can record drying by calling the action directl
     'executive' => [UserRole::Executive, false, false],
     'admin' => [UserRole::Admin, true, false],
 ]);
+
+test('a running dryer shows the weight of its linen, or the highest possible weight when a wash load was divided', function () {
+    $first = WashLoad::factory()->dried()->create(['load_kg' => 72]);
+    $second = WashLoad::factory()->dried()->create(['load_kg' => 40.5]);
+    $dryLoad = DryLoad::factory()->create();
+    $dryLoad->washLoads()->attach([$first->id => ['is_fully_moved' => true], $second->id => ['is_fully_moved' => true]]);
+    $this->actingAs(User::factory()->create());
+    $page = fn () => Livewire::test(DryStation::class, ['machineId' => $dryLoad->machine_id]);
+
+    $page()->assertSee('ผ้าทั่วไป 72 กก.')->assertSee('น้ำหนักผ้าที่กำลังอบ 112.5 กก.');
+
+    $cancelled = DryLoad::factory()->create(['cancelled_at' => now()]);
+    $cancelled->washLoads()->attach($first->id, ['is_fully_moved' => true]);
+    $page()->assertSee('น้ำหนักผ้าที่กำลังอบ 112.5 กก.');
+
+    DryLoad::factory()->finished()->create()->washLoads()->attach($first->id, ['is_fully_moved' => false]);
+    $page()->assertSee('น้ำหนักผ้าที่กำลังอบ ไม่เกิน 112.5 กก.');
+});
+
+test('linen that stays behind in the washer makes the weight an upper limit', function () {
+    $dryLoad = DryLoad::factory()->create();
+    $dryLoad->washLoads()->attach(WashLoad::factory()->passed()->create()->id, ['is_fully_moved' => false]);
+
+    Livewire::actingAs(User::factory()->create())->test(DryStation::class, ['machineId' => $dryLoad->machine_id])
+        ->assertSee('น้ำหนักผ้าที่กำลังอบ ไม่เกิน 72.0 กก.');
+});

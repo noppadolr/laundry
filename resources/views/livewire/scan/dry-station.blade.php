@@ -4,7 +4,8 @@
     @if ($load)
         <flux:callout variant="secondary" icon="clock" heading="กำลังอบ">
             <flux:callout.text>
-                จาก {{ $load->washLoads->map(fn ($washLoad) => $washLoad->machine->code.' '.$washLoad->linen_type->label())->join(', ') }}<br>
+                จาก {{ $load->washLoads->map(fn ($washLoad) => $washLoad->machine->code.' '.$washLoad->linen_type->label().' '.$washLoad->load_kg.' กก.')->join(', ') }}<br>
+                <strong>น้ำหนักผ้าที่กำลังอบ {{ $load->hasDividedWashLoad() ? 'ไม่เกิน ' : '' }}{{ \App\Support\Figure::number($load->washLoads->sum('load_kg')) }} กก.</strong> (น้ำหนักตอนซัก)<br>
                 เริ่ม {{ $load->started_at->format('H:i') }} น. โดย {{ $load->starter->name }} ผ่านไป {{ \App\Support\Duration::since($load->started_at) }}
             </flux:callout.text>
         </flux:callout>

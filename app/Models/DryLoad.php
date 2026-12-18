@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Concerns\HasReviewFlags;
 use Database\Factories\DryLoadFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -72,6 +73,18 @@ class DryLoad extends Model
     public function washLoads(): BelongsToMany
     {
         return $this->belongsToMany(WashLoad::class)->withPivot('is_fully_moved');
+    }
+
+    /**
+     * Whether a wash load was divided over several dry loads, so that only its highest possible weight is known here.
+     */
+    public function hasDividedWashLoad(): bool
+    {
+        return $this->washLoads()
+            ->where(fn (Builder $query) => $query
+                ->where('dry_load_wash_load.is_fully_moved', false)
+                ->orWhereHas('dryLoads', fn (Builder $dryLoads) => $dryLoads->whereNull('cancelled_at')->whereKeyNot($this->id)))
+            ->exists();
     }
 
     /**
