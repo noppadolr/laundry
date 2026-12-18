@@ -1,9 +1,12 @@
 <?php
 
 use App\Enums\Ability;
+use App\Http\Controllers\ExportDashboardController;
 use App\Http\Controllers\HomeController;
+use App\Livewire\Admin;
 use App\Livewire\Attendance;
 use App\Livewire\Auth\ChangePassword;
+use App\Livewire\Dashboard;
 use App\Livewire\History;
 use App\Livewire\InfectionControl;
 use App\Livewire\MachineBoard;
@@ -17,37 +20,36 @@ Route::get('/', HomeController::class)->name('home');
 Route::livewire('change-password', ChangePassword::class)->middleware('auth')->name('password.change');
 
 Route::middleware(['auth', 'password.changed'])->group(function () {
-    Route::livewire('scan/machines/{machine:qr_token}', ScanMachine::class)
-        ->middleware('can:'.Ability::ViewBoard->value)
-        ->name('scan.machine');
-    Route::livewire('scan/units/{orgUnit:qr_token}', ReceiveLinen::class)
-        ->middleware('can:'.Ability::RecordWork->value)
-        ->name('scan.org-unit');
-    Route::livewire('receipts/create', ReceiveLinen::class)
-        ->middleware('can:'.Ability::RecordWork->value)
-        ->name('receipts.create');
+    Route::middleware('can:'.Ability::ViewBoard->value)->group(function () {
+        Route::livewire('machines', MachineBoard::class)->name('machines.board');
+        Route::livewire('scan/machines/{machine:qr_token}', ScanMachine::class)->name('scan.machine');
+    });
 
-    Route::livewire('machines', MachineBoard::class)->middleware('can:'.Ability::ViewBoard->value)->name('machines.board');
+    Route::middleware('can:'.Ability::RecordWork->value)->group(function () {
+        Route::livewire('receipts/create', ReceiveLinen::class)->name('receipts.create');
+        Route::livewire('scan/units/{orgUnit:qr_token}', ReceiveLinen::class)->name('scan.org-unit');
+    });
+
     Route::livewire('attendance', Attendance::class)->middleware('can:'.Ability::ManageAttendance->value)->name('attendance');
     Route::livewire('reviews', Reviews::class)->middleware('can:'.Ability::ReviewRecords->value)->name('reviews');
     Route::livewire('history', History::class)->middleware('can:'.Ability::ViewHistory->value)->name('history');
     Route::livewire('infection-control', InfectionControl::class)->middleware('can:'.Ability::ApprovePrograms->value)->name('infection-control');
+    Route::livewire('dashboard', Dashboard::class)->middleware('can:'.Ability::ViewDashboard->value)->name('dashboard');
+    Route::get('dashboard/export', ExportDashboardController::class)->middleware('can:'.Ability::ExportDashboard->value)->name('dashboard.export');
 
-    $pages = [
-        ['dashboard', 'dashboard', Ability::ViewDashboard],
-        ['admin/users', 'admin.users', Ability::ManageSystem],
-        ['admin/machines', 'admin.machines', Ability::ManageSystem],
-        ['admin/org-units', 'admin.org-units', Ability::ManageSystem],
-        ['admin/carts', 'admin.carts', Ability::ManageSystem],
-        ['admin/shifts', 'admin.shifts', Ability::ManageSystem],
-        ['admin/programs', 'admin.programs', Ability::ManagePrograms],
-        ['admin/settings', 'admin.settings', Ability::ManageSystem],
-        ['admin/labels', 'admin.labels', Ability::ManageSystem],
-    ];
+    Route::prefix('admin')->name('admin.')->group(function () {
+        Route::livewire('programs', Admin\Programs::class)->middleware('can:'.Ability::ManagePrograms->value)->name('programs');
 
-    foreach ($pages as [$uri, $name, $ability]) {
-        Route::view($uri, 'dashboard')->middleware('can:'.$ability->value)->name($name);
-    }
+        Route::middleware('can:'.Ability::ManageSystem->value)->group(function () {
+            Route::livewire('users', Admin\Users::class)->name('users');
+            Route::livewire('machines', Admin\Machines::class)->name('machines');
+            Route::livewire('org-units', Admin\OrgUnits::class)->name('org-units');
+            Route::livewire('carts', Admin\Carts::class)->name('carts');
+            Route::livewire('shifts', Admin\Shifts::class)->name('shifts');
+            Route::livewire('settings', Admin\Settings::class)->name('settings');
+            Route::livewire('labels', Admin\Labels::class)->name('labels');
+        });
+    });
 });
 
 require __DIR__.'/settings.php';
