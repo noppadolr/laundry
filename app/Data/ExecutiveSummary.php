@@ -3,13 +3,14 @@
 namespace App\Data;
 
 /**
- * Hospital-wide figures for the public landing page. It names no ward, machine or person.
+ * Hospital-wide figures for the public landing page. It names wards, but no machine or person.
  */
 readonly class ExecutiveSummary
 {
     /**
      * @param  float|null  $soiledChange  Change of soiled linen per day against the period before, as a fraction.
      * @param  array<int, string>  $attention
+     * @param  array<int, array{code: string, name: string, general: float, infectious: float, total: float, share: float|null}>  $orgUnits  Wards with soiled linen, highest first.
      */
     public function __construct(
         public string $from,
@@ -21,6 +22,7 @@ readonly class ExecutiveSummary
         public int $activeMachines,
         public int $downMachines,
         public array $attention,
+        public array $orgUnits,
     ) {}
 
     public function infectiousShare(): ?float

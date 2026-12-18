@@ -50,7 +50,8 @@
         <x-stat label="ผ้าแห้งที่ได้" :value="Figure::number($total->dryKg, 0)" unit="กก." :note="'คิดเป็น '.Figure::percent($total->dryRatio()).' ของผ้าเปื้อน'" />
         <x-stat label="เวลาอบเฉลี่ย" :value="Figure::number($total->averageDryMinutes())" unit="นาที" :warning="$total->isDryingTooLong()" />
     </div>
-    <x-linen-trend :trend="$summary->trend" :total="$total" />
+    <x-linen-by-org-unit :org-units="$summary->orgUnits" class="rounded-xl border border-zinc-200 p-4 sm:p-6 dark:border-zinc-700" />
+    <x-linen-trend :trend="$summary->trend" :total="$total" class="rounded-xl border border-zinc-200 p-4 sm:p-6 dark:border-zinc-700" />
 </section>
 
-<flux:text>เข้าสู่ระบบเพื่อดูข้อมูลแยกหอผู้ป่วย รายเครื่อง รายวัน และเลือกช่วงวันที่เอง</flux:text>
+<flux:text>เข้าสู่ระบบเพื่อดูข้อมูลรายเครื่อง รายวัน และเลือกช่วงวันที่เอง</flux:text>

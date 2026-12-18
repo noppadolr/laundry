@@ -7,7 +7,7 @@
     <div class="flex flex-wrap items-end justify-between gap-3">
         <div>
             <flux:heading size="lg">ผ้าเปื้อนแยกหอผู้ป่วย</flux:heading>
-            <flux:text>กก. รวมทั้งช่วงที่เลือก เฉพาะหอผู้ป่วยที่มีการส่งผ้า</flux:text>
+            <flux:text>กก. และสัดส่วนของทั้งช่วง เฉพาะหอผู้ป่วยที่มีการส่งผ้า</flux:text>
         </div>
         <x-linen-legend />
     </div>
@@ -17,10 +17,14 @@
     @else
         <ul class="space-y-1">
             @foreach ($orgUnits as $unit)
-                <li tabindex="0" class="group relative grid grid-cols-[minmax(0,7rem)_minmax(0,1fr)] items-center gap-3 rounded-md py-1.5 hover:bg-zinc-50 sm:grid-cols-[minmax(0,14rem)_minmax(0,1fr)] dark:hover:bg-zinc-700/50" wire:key="org-unit-{{ $unit['code'] }}">
-                    <span class="truncate text-sm">{{ $unit['name'] }}</span>
-                    <div class="flex items-center gap-2 pe-20">
-                        <div class="flex h-5 shrink-0 gap-0.5" style="width: {{ round($unit['total'] / $highest * 100, 2) }}%">
+                <li tabindex="0" class="group relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 rounded-md py-1.5 hover:bg-zinc-50 sm:grid-cols-[minmax(0,14rem)_minmax(0,1fr)_9rem] dark:hover:bg-zinc-700/50" wire:key="org-unit-{{ $unit['code'] }}">
+                    <span class="text-sm sm:truncate">{{ $unit['name'] }}</span>
+                    <span class="text-end text-sm tabular-nums sm:order-last">
+                        <strong class="font-semibold">{{ Figure::number($unit['total']) }}</strong>
+                        <span class="inline-block w-12 text-zinc-500 dark:text-zinc-400">{{ Figure::percent($unit['share']) }}</span>
+                    </span>
+                    <div class="col-span-2 h-5 rounded-e bg-zinc-100 sm:col-span-1 dark:bg-zinc-700">
+                        <div class="flex h-full gap-0.5" style="width: {{ round($unit['total'] / $highest * 100, 2) }}%">
                             @if ($unit['general'] > 0)
                                 <span @class(['bg-linen-general min-w-px', 'rounded-e' => $unit['infectious'] <= 0]) style="flex: {{ $unit['general'] }} 1 0"></span>
                             @endif
@@ -28,9 +32,8 @@
                                 <span class="min-w-px rounded-e bg-linen-infectious" style="flex: {{ $unit['infectious'] }} 1 0"></span>
                             @endif
                         </div>
-                        <span class="text-sm font-semibold tabular-nums">{{ Figure::number($unit['total']) }}</span>
                     </div>
-                    <div class="pointer-events-none absolute start-28 top-full z-10 hidden w-max max-w-64 rounded-lg border border-zinc-200 bg-white p-3 text-sm text-zinc-600 shadow-lg group-hover:block group-focus:block sm:start-56 dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-300">
+                    <div class="pointer-events-none absolute start-0 top-full z-10 hidden w-max max-w-64 rounded-lg border border-zinc-200 bg-white p-3 text-sm text-zinc-600 shadow-lg group-hover:block group-focus:block sm:start-56 dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-300">
                         <p class="mb-1">{{ $unit['name'] }} · {{ Figure::percent($unit['share']) }} ของทั้งหมด</p>
                         <p class="flex items-center gap-2"><span class="h-0.5 w-3 bg-linen-general" aria-hidden="true"></span><strong class="text-zinc-900 dark:text-white">{{ Figure::number($unit['general']) }} กก.</strong> ผ้าทั่วไป</p>
                         <p class="flex items-center gap-2"><span class="h-0.5 w-3 bg-linen-infectious" aria-hidden="true"></span><strong class="text-zinc-900 dark:text-white">{{ Figure::number($unit['infectious']) }} กก.</strong> ผ้าติดเชื้อ</p>

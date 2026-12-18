@@ -37,6 +37,7 @@ class ExecutiveSummaryService
             Machine::query()->where('status', MachineStatus::Active)->count(),
             $downMachines,
             $this->attention($report, $target, $downMachines),
+            $report->orgUnits,
         );
     }
 

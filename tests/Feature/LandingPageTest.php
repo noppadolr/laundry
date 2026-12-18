@@ -24,8 +24,8 @@ test('guests see a page with a login button and dashes when there is no data', f
         ->assertDontSee('ไม่มีเรื่องที่ต้องติดตาม');
 });
 
-test('guests see hospital totals but no ward, machine or person', function () {
-    $ward = OrgUnit::factory()->create(['name' => 'หอผู้ป่วยลับเฉพาะ']);
+test('guests see totals and wards but no machine or person', function () {
+    $ward = OrgUnit::factory()->create(['name' => 'อายุรกรรมชาย']);
     $user = User::factory()->create(['name' => 'สมหญิง ทดสอบ']);
     $machine = Machine::factory()->down('รออะไหล่ลับ')->create(['name' => 'เครื่องซักลับ']);
     SoiledReceipt::factory()->for($ward)->create(['net_kg' => 300]);
@@ -35,9 +35,10 @@ test('guests see hospital totals but no ward, machine or person', function () {
     $this->get(route('home'))
         ->assertOk()
         ->assertSeeInOrder(['สัดส่วนผ้าติดเชื้อ', '25.0%'])
+        ->assertSeeInOrder(['ผ้าเปื้อนแยกหอผู้ป่วย', 'อายุรกรรมชาย', '400.0', '100.0%'])
         ->assertSee('มีรอบซักที่ไม่ผ่านเกณฑ์ 1 รอบ จาก 1 รอบ')
         ->assertSee('มีเครื่องเสียหรือหยุดใช้ 1 เครื่อง')
-        ->assertDontSee(['หอผู้ป่วยลับเฉพาะ', 'สมหญิง', 'เครื่องซักลับ', 'รออะไหล่ลับ']);
+        ->assertDontSee(['สมหญิง', 'เครื่องซักลับ', 'รออะไหล่ลับ']);
 });
 
 test('the change compares complete days with the 30 days before', function () {
