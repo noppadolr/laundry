@@ -20,6 +20,7 @@ class DryLoadService
         private AttendanceService $attendance,
         private ReviewService $reviews,
         private AuditLogger $audit,
+        private StockService $stock,
     ) {}
 
     /**
@@ -98,6 +99,7 @@ class DryLoadService
 
             $this->flagOverCapacity($dryLoad, $machine);
             $this->attendance->flagZoneIssue($dryLoad, $actor, 'จบอบ', Zone::Clean);
+            $this->stock->receiveDried($dryLoad, $actor);
 
             return $dryLoad;
         });

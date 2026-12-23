@@ -9,6 +9,7 @@ enum SettingKey: string
     case TargetKgPerPersonDay = 'target_kg_per_person_day';
     case ProductiveHoursPerDay = 'productive_hours_per_day';
     case DryMinutesAlert = 'dry_minutes_alert';
+    case LinenCostPerKg = 'linen_cost_per_kg';
 
     public function label(): string
     {
@@ -18,6 +19,7 @@ enum SettingKey: string
             self::TargetKgPerPersonDay => 'เป้าหมายผลผลิต (กก./คน/วัน)',
             self::ProductiveHoursPerDay => 'ชั่วโมงทำงานจริง (ชม./คน/วัน)',
             self::DryMinutesAlert => 'เตือนเมื่อเวลาอบเฉลี่ยเกิน (นาที)',
+            self::LinenCostPerKg => 'ต้นทุนผ้า (บาท/กก.) 0 = ยังไม่กำหนด',
         };
     }
 
@@ -29,6 +31,7 @@ enum SettingKey: string
             self::TargetKgPerPersonDay => 150,
             self::ProductiveHoursPerDay => 7,
             self::DryMinutesAlert => 64,
+            self::LinenCostPerKg => 0,
         };
     }
 }

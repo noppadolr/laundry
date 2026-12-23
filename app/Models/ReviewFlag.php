@@ -22,7 +22,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $reviewed_at
  * @property string|null $review_note
  * @property Carbon $created_at
- * @property-read SoiledReceipt|WashLoad|DryLoad $reviewable
+ * @property-read SoiledReceipt|WashLoad|DryLoad|LinenRequest $reviewable
  * @property-read User|null $reviewer
  */
 #[Fillable(['reason', 'detail', 'is_urgent', 'reviewed_by', 'reviewed_at', 'review_note'])]

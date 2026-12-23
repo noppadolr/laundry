@@ -21,6 +21,10 @@ dataset('permission matrix', function () {
         'view-dashboard' => ['supervisor', 'ic', 'executive'],
         'export-dashboard' => ['supervisor', 'executive'],
         'manage-system' => ['admin'],
+        'request-linen' => ['ward'],
+        'view-stock' => ['staff', 'supervisor', 'executive'],
+        'record-stock' => ['staff', 'supervisor'],
+        'manage-stock' => ['supervisor'],
     ];
 
     foreach ($matrix as $ability => $roles) {
@@ -33,6 +37,9 @@ dataset('permission matrix', function () {
 dataset('pages', [
     'machines.board' => ['machines.board', ['staff', 'supervisor', 'ic', 'admin']],
     'receipts.create' => ['receipts.create', ['staff', 'supervisor']],
+    'linen-requests' => ['linen-requests', ['ward']],
+    'stock' => ['stock', ['staff', 'supervisor', 'executive']],
+    'stock.issue' => ['stock.issue', ['staff', 'supervisor']],
     'attendance' => ['attendance', ['supervisor']],
     'reviews' => ['reviews', ['supervisor']],
     'history' => ['history', ['supervisor', 'ic', 'admin']],

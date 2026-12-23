@@ -26,6 +26,7 @@ class CorrectionService
         private ReviewService $reviews,
         private WashLoadService $washLoads,
         private DryLoadService $dryLoads,
+        private StockService $stock,
     ) {}
 
     public function correctReceipt(SoiledReceipt $receipt, ReceiptData $data, string $reason, User $actor): SoiledReceipt
@@ -115,9 +116,11 @@ class CorrectionService
                 throw new BusinessRuleException('แก้ไขได้เฉพาะรอบอบที่จบแล้ว');
             }
 
+            $differenceKg = $dryKg - (float) $dryLoad->dry_kg;
             $dryLoad->dry_kg = $dryKg;
             $this->audit->save($actor, $dryLoad, 'dry.corrected', $reason);
             $this->dryLoads->flagOverCapacity($dryLoad, Machine::query()->findOrFail($dryLoad->machine_id));
+            $this->stock->correctDried($dryLoad, $differenceKg, $reason, $actor);
 
             return $dryLoad;
         });

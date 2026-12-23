@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Enums\ReviewReason;
 use App\Exceptions\BusinessRuleException;
 use App\Models\DryLoad;
+use App\Models\LinenRequest;
 use App\Models\ReviewFlag;
 use App\Models\SoiledReceipt;
 use App\Models\User;
@@ -18,7 +19,7 @@ class ReviewService
     /**
      * Mark a record for review. A reason that is already open is not added twice.
      */
-    public function flag(SoiledReceipt|WashLoad|DryLoad $record, ReviewReason $reason, ?string $detail = null): void
+    public function flag(SoiledReceipt|WashLoad|DryLoad|LinenRequest $record, ReviewReason $reason, ?string $detail = null): void
     {
         $record->openReviewFlags()->firstOrCreate(
             ['reason' => $reason],

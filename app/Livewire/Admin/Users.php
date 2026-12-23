@@ -8,6 +8,7 @@ use App\Enums\Ability;
 use App\Enums\UserRole;
 use App\Livewire\Concerns\HasPerPage;
 use App\Livewire\Concerns\ShowsResult;
+use App\Models\OrgUnit;
 use App\Models\User;
 use App\Services\UserService;
 use Illuminate\Contracts\View\View;
@@ -34,6 +35,8 @@ class Users extends Component
     public string $username = '';
 
     public string $role = '';
+
+    public string $orgUnitId = '';
 
     public string $password = '';
 
@@ -72,12 +75,13 @@ class Users extends Component
             'name' => ['required', 'string', 'max:255'],
             'username' => $this->usernameRules($this->userId),
             'role' => ['required', Rule::enum(UserRole::class)],
+            'orgUnitId' => [Rule::requiredIf($this->role === UserRole::Ward->value), 'nullable', Rule::exists('org_units', 'id')],
             ...($this->userId === null ? ['password' => ['required', 'string', Password::default()]] : []),
         ]);
         $this->showForm = false;
 
         $this->attempt(function () use ($users) {
-            $data = new UserData($this->name, $this->username, UserRole::from($this->role));
+            $data = new UserData($this->name, $this->username, UserRole::from($this->role), $this->orgUnitId === '' ? null : (int) $this->orgUnitId);
             $this->userId === null
                 ? $users->create($data, $this->password, Auth::user())
                 : $users->update($this->selectedUser(), $data, Auth::user());
@@ -121,7 +125,9 @@ class Users extends Component
     public function render(): View
     {
         return view('livewire.admin.users', [
+            'orgUnits' => OrgUnit::query()->orderBy('code')->get(),
             'users' => User::query()
+                ->with('orgUnit')
                 ->when($this->search !== '', fn ($query) => $query->whereAny(['name', 'username'], 'like', '%'.$this->search.'%'))
                 ->orderByDesc('is_active')
                 ->orderBy('name')
@@ -139,6 +145,7 @@ class Users extends Component
         $this->name = $user->name;
         $this->username = $user->username;
         $this->role = $user->role->value;
+        $this->orgUnitId = (string) $user->org_unit_id;
     }
 
     private function selectedUser(): User
@@ -148,7 +155,7 @@ class Users extends Component
 
     private function resetForm(): void
     {
-        $this->reset('userId', 'name', 'username', 'role', 'password');
+        $this->reset('userId', 'name', 'username', 'role', 'orgUnitId', 'password');
         $this->resetValidation();
     }
 }

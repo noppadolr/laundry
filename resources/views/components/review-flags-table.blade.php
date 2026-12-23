@@ -22,7 +22,9 @@
                         <flux:text>{{ $flag->reviewer?->name }} {{ \App\Support\ThaiDate::dateTime($flag->reviewed_at) }}</flux:text>
                         <flux:text>{{ $flag->review_note }}</flux:text>
                     @elseif ($actions)
-                        <flux:button wire:click="$dispatch('correct-record', { type: '{{ $flag->reviewable_type }}', id: {{ $flag->reviewable_id }} })" size="sm">แก้ไขข้อมูล</flux:button>
+                        @if ($flag->reviewable_type !== 'linen_request')
+                            <flux:button wire:click="$dispatch('correct-record', { type: '{{ $flag->reviewable_type }}', id: {{ $flag->reviewable_id }} })" size="sm">แก้ไขข้อมูล</flux:button>
+                        @endif
                         <flux:button wire:click="review({{ $flag->id }})" size="sm" variant="primary">ตรวจแล้ว</flux:button>
                     @endif
                 </flux:table.cell>

@@ -4,12 +4,14 @@ namespace App\Providers;
 
 use App\Enums\Ability;
 use App\Models\DryLoad;
+use App\Models\LinenRequest;
 use App\Models\Machine;
 use App\Models\OrgUnit;
 use App\Models\Setting;
 use App\Models\Shift;
 use App\Models\ShiftAttendance;
 use App\Models\SoiledReceipt;
+use App\Models\StockMovement;
 use App\Models\User;
 use App\Models\WashLoad;
 use App\Models\WashProgram;
@@ -58,6 +60,8 @@ class AppServiceProvider extends ServiceProvider
             'soiled_receipt' => SoiledReceipt::class,
             'wash_load' => WashLoad::class,
             'dry_load' => DryLoad::class,
+            'linen_request' => LinenRequest::class,
+            'stock_movement' => StockMovement::class,
         ]);
     }
 

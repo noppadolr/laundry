@@ -87,5 +87,10 @@ return [
         'date' => 'วันที่',
         'regularHours' => 'ชั่วโมงปกติ',
         'otHours' => 'ชั่วโมง OT',
+        'kg' => 'น้ำหนักผ้า',
+        'totalCost' => 'ราคารวม',
+        'note' => 'หมายเหตุ',
+        'disposalReason' => 'สาเหตุ',
+        'parKg' => 'par',
     ],
 ];

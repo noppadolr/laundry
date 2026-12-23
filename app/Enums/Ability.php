@@ -18,6 +18,10 @@ enum Ability: string
     case ViewDashboard = 'view-dashboard';
     case ExportDashboard = 'export-dashboard';
     case ManageSystem = 'manage-system';
+    case RequestLinen = 'request-linen';
+    case ViewStock = 'view-stock';
+    case RecordStock = 'record-stock';
+    case ManageStock = 'manage-stock';
 
     /**
      * @return array<int, UserRole>
@@ -25,15 +29,17 @@ enum Ability: string
     public function roles(): array
     {
         return match ($this) {
-            self::RecordWork => [UserRole::Staff, UserRole::Supervisor],
+            self::RecordWork, self::RecordStock => [UserRole::Staff, UserRole::Supervisor],
             self::ViewBoard => [UserRole::Staff, UserRole::Supervisor, UserRole::InfectionControl, UserRole::Admin],
             self::ChangeMachineStatus => [UserRole::Supervisor, UserRole::Admin],
-            self::ManageAttendance, self::ReviewRecords => [UserRole::Supervisor],
+            self::ManageAttendance, self::ReviewRecords, self::ManageStock => [UserRole::Supervisor],
             self::ViewHistory => [UserRole::Supervisor, UserRole::InfectionControl, UserRole::Admin],
             self::ManagePrograms, self::ManageSystem => [UserRole::Admin],
             self::ApprovePrograms => [UserRole::InfectionControl],
             self::ViewDashboard => [UserRole::Supervisor, UserRole::InfectionControl, UserRole::Executive],
             self::ExportDashboard => [UserRole::Supervisor, UserRole::Executive],
+            self::RequestLinen => [UserRole::Ward],
+            self::ViewStock => [UserRole::Staff, UserRole::Supervisor, UserRole::Executive],
         };
     }
 

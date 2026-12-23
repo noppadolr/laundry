@@ -20,6 +20,11 @@ class Navigation
                 ['รับผ้าเปื้อน', 'inbox-arrow-down', 'receipts.create', Ability::RecordWork],
                 ['ลงเวร', 'users', 'attendance', Ability::ManageAttendance],
             ],
+            'คลังผ้าสะอาด' => [
+                ['ขอเบิกผ้า', 'shopping-bag', 'linen-requests', Ability::RequestLinen],
+                ['จ่ายผ้า', 'truck', 'stock.issue', Ability::RecordStock],
+                ['คลังผ้า', 'archive-box', 'stock', Ability::ViewStock],
+            ],
             'ติดตามคุณภาพ' => [
                 ['รายการที่ต้องตรวจ', 'exclamation-triangle', 'reviews', Ability::ReviewRecords],
                 ['งานควบคุมการติดเชื้อ', 'shield-check', 'infection-control', Ability::ApprovePrograms],

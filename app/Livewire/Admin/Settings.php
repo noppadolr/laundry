@@ -45,7 +45,7 @@ class Settings extends Component
     {
         $this->validate([
             'key' => ['required', Rule::enum(SettingKey::class)],
-            'value' => ['required', 'numeric', 'gt:0', $this->key === SettingKey::DefaultLoadPct->value ? 'max:100' : 'max:100000'],
+            'value' => ['required', 'numeric', $this->key === SettingKey::LinenCostPerKg->value ? 'min:0' : 'gt:0', $this->key === SettingKey::DefaultLoadPct->value ? 'max:100' : 'max:100000'],
             'effectiveFrom' => ['required', 'date_format:Y-m-d'],
         ], attributes: ['value' => 'ค่า', 'effectiveFrom' => 'วันที่เริ่มใช้']);
         $this->showForm = false;

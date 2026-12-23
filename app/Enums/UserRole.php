@@ -9,6 +9,7 @@ enum UserRole: string
     case InfectionControl = 'ic';
     case Executive = 'executive';
     case Admin = 'admin';
+    case Ward = 'ward';
 
     public function label(): string
     {
@@ -18,6 +19,7 @@ enum UserRole: string
             self::InfectionControl => 'พยาบาลควบคุมการติดเชื้อ',
             self::Executive => 'ผู้บริหาร',
             self::Admin => 'ผู้ดูแลระบบ',
+            self::Ward => 'หอผู้ป่วย',
         };
     }
 
@@ -31,6 +33,7 @@ enum UserRole: string
             self::InfectionControl => 'infection-control',
             self::Executive => 'dashboard',
             self::Admin => 'admin.users',
+            self::Ward => 'linen-requests',
         };
     }
 }

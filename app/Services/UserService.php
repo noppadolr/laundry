@@ -23,6 +23,7 @@ class UserService
                 'name' => $data->name,
                 'username' => Str::lower($data->username),
                 'role' => $data->role,
+                'org_unit_id' => $this->orgUnitId($data),
                 'is_active' => true,
                 'must_change_password' => true,
                 'password' => $temporaryPassword,
@@ -46,6 +47,7 @@ class UserService
                 'name' => $data->name,
                 'username' => Str::lower($data->username),
                 'role' => $data->role,
+                'org_unit_id' => $this->orgUnitId($data),
             ]);
             $this->audit->save($actor, $user, 'user.updated');
 
@@ -97,6 +99,18 @@ class UserService
             $user->forceFill(['password' => $password, 'must_change_password' => false])->save();
             $this->audit->record($user, $user, 'user.password-changed');
         });
+    }
+
+    /**
+     * Only a ward account belongs to a ward, and it cannot do without one.
+     */
+    private function orgUnitId(UserData $data): ?int
+    {
+        if ($data->role !== UserRole::Ward) {
+            return null;
+        }
+
+        return $data->orgUnitId ?? throw new BusinessRuleException('บัญชีหอผู้ป่วยต้องระบุหอผู้ป่วย');
     }
 
     /**

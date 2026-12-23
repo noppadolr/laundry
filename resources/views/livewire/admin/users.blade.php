@@ -15,7 +15,7 @@
                 <flux:table.row wire:key="user-{{ $user->id }}">
                     <flux:table.cell>{{ $user->name }}</flux:table.cell>
                     <flux:table.cell>{{ $user->username }}</flux:table.cell>
-                    <flux:table.cell>{{ $user->role->label() }}</flux:table.cell>
+                    <flux:table.cell>{{ $user->role->label() }}{{ $user->orgUnit ? ': '.$user->orgUnit->name : '' }}</flux:table.cell>
                     <flux:table.cell><flux:badge :color="$user->is_active ? 'green' : 'zinc'">{{ $user->is_active ? 'ใช้งาน' : 'ปิดใช้งาน' }}</flux:badge></flux:table.cell>
                     <flux:table.cell align="end">
                         <flux:button wire:click="edit({{ $user->id }})" size="sm">แก้ไข</flux:button>
@@ -33,12 +33,20 @@
             <flux:heading size="xl">{{ $userId ? 'แก้ไขผู้ใช้' : 'เพิ่มผู้ใช้' }}</flux:heading>
             <flux:input wire:model="name" label="ชื่อ-สกุล" />
             <flux:input wire:model="username" label="ชื่อผู้ใช้" autocapitalize="none" autocomplete="off" />
-            <flux:select wire:model="role" label="บทบาท">
+            <flux:select wire:model.live="role" label="บทบาท">
                 <option value="">เลือกบทบาท</option>
                 @foreach (\App\Enums\UserRole::cases() as $option)
                     <option value="{{ $option->value }}">{{ $option->label() }}</option>
                 @endforeach
             </flux:select>
+            @if ($role === \App\Enums\UserRole::Ward->value)
+                <flux:select wire:model="orgUnitId" label="หอผู้ป่วย">
+                    <option value="">เลือกหอผู้ป่วย</option>
+                    @foreach ($orgUnits as $unit)
+                        <option value="{{ $unit->id }}">{{ $unit->code }} {{ $unit->name }}</option>
+                    @endforeach
+                </flux:select>
+            @endif
             @unless ($userId)
                 <flux:input wire:model="password" label="รหัสผ่านชั่วคราว" type="password" viewable autocomplete="new-password" />
             @endunless

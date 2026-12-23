@@ -13,8 +13,9 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $code
  * @property string $name
  * @property bool $is_active
+ * @property float|null $par_kg The clean linen the ward should have for one day.
  */
-#[Fillable(['code', 'name', 'is_active'])]
+#[Fillable(['code', 'name', 'is_active', 'par_kg'])]
 class OrgUnit extends Model
 {
     /** @use HasFactory<OrgUnitFactory> */
@@ -25,6 +26,6 @@ class OrgUnit extends Model
      */
     protected function casts(): array
     {
-        return ['is_active' => 'boolean'];
+        return ['is_active' => 'boolean', 'par_kg' => 'float'];
     }
 }

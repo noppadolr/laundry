@@ -13,6 +13,9 @@ use App\Livewire\MachineBoard;
 use App\Livewire\Reviews;
 use App\Livewire\Scan\ReceiveLinen;
 use App\Livewire\Scan\ScanMachine;
+use App\Livewire\Stock\IssueLinen;
+use App\Livewire\Stock\Overview;
+use App\Livewire\Stock\WardRequests;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
@@ -29,6 +32,10 @@ Route::middleware(['auth', 'password.changed'])->group(function () {
         Route::livewire('receipts/create', ReceiveLinen::class)->name('receipts.create');
         Route::livewire('scan/units/{orgUnit:qr_token}', ReceiveLinen::class)->name('scan.org-unit');
     });
+
+    Route::livewire('linen-requests', WardRequests::class)->middleware('can:'.Ability::RequestLinen->value)->name('linen-requests');
+    Route::livewire('stock', Overview::class)->middleware('can:'.Ability::ViewStock->value)->name('stock');
+    Route::livewire('stock/issue', IssueLinen::class)->middleware('can:'.Ability::RecordStock->value)->name('stock.issue');
 
     Route::livewire('attendance', Attendance::class)->middleware('can:'.Ability::ManageAttendance->value)->name('attendance');
     Route::livewire('reviews', Reviews::class)->middleware('can:'.Ability::ReviewRecords->value)->name('reviews');

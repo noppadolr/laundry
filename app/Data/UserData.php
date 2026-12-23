@@ -10,5 +10,6 @@ readonly class UserData
         public string $name,
         public string $username,
         public UserRole $role,
+        public ?int $orgUnitId = null,
     ) {}
 }

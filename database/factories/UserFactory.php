@@ -3,6 +3,7 @@
 namespace Database\Factories;
 
 use App\Enums\UserRole;
+use App\Models\OrgUnit;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
@@ -29,6 +30,7 @@ class UserFactory extends Factory
             'name' => fake()->name(),
             'username' => fake()->unique()->numerify('user######'),
             'role' => UserRole::Staff,
+            'org_unit_id' => null,
             'is_active' => true,
             'must_change_password' => false,
             'password' => static::$password ??= Hash::make('password'),
@@ -64,6 +66,11 @@ class UserFactory extends Factory
     public function admin(): static
     {
         return $this->role(UserRole::Admin);
+    }
+
+    public function ward(?OrgUnit $orgUnit = null): static
+    {
+        return $this->role(UserRole::Ward)->state(['org_unit_id' => $orgUnit->id ?? OrgUnit::factory()]);
     }
 
     /**

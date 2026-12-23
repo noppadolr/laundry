@@ -7,6 +7,7 @@ use App\Enums\ReviewReason;
 use App\Enums\Zone;
 use App\Exceptions\BusinessRuleException;
 use App\Models\DryLoad;
+use App\Models\LinenRequest;
 use App\Models\ShiftAttendance;
 use App\Models\SoiledReceipt;
 use App\Models\User;
@@ -39,7 +40,7 @@ class AttendanceService
     /**
      * Mark work done outside the user's shift or zone for review, without blocking it.
      */
-    public function flagZoneIssue(SoiledReceipt|WashLoad|DryLoad $record, User $user, string $work, Zone ...$allowedZones): void
+    public function flagZoneIssue(SoiledReceipt|WashLoad|DryLoad|LinenRequest $record, User $user, string $work, Zone ...$allowedZones): void
     {
         $issue = $this->zoneIssue($user, ...$allowedZones);
 

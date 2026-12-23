@@ -53,7 +53,7 @@ class History extends Component
             'receipts' => SoiledReceipt::query()->with(['orgUnit', 'recorder'])->whereBetween('received_at', $range)->latest('received_at'),
             'dry' => DryLoad::query()->with(['machine', 'starter', 'finisher', 'washLoads.machine'])->whereBetween('started_at', $range)->latest('started_at'),
             'changes' => AuditLog::query()->with('user')
-                ->whereIn('auditable_type', ['soiled_receipt', 'wash_load', 'dry_load', 'shift_attendance'])
+                ->whereIn('auditable_type', ['soiled_receipt', 'wash_load', 'dry_load', 'shift_attendance', 'linen_request'])
                 ->whereBetween('created_at', $range)->latest(),
             default => WashLoad::query()->with(['machine', 'program', 'starter', 'finisher', 'rewashOf'])->whereBetween('started_at', $range)->latest('started_at'),
         };
